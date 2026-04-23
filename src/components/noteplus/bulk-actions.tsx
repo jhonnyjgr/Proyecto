@@ -4,17 +4,7 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Trash2, Star, StarOff, X, Loader2 } from 'lucide-react'
 import { usePageStore } from '@/stores/page-store'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from '@/components/ui/alert-dialog'
+import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { toast } from 'sonner'
 
 export function BulkActions() {
@@ -24,6 +14,7 @@ export function BulkActions() {
   const toggleFavorite = usePageStore((s) => s.toggleFavorite)
   const deselectAll = usePageStore((s) => s.deselectAll)
   const [loading, setLoading] = useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
   if (selectedIds.length === 0) return null
 
@@ -72,28 +63,25 @@ export function BulkActions() {
           <><Star className="h-3.5 w-3.5" /> Añadir favorito</>
         )}
       </Button>
-      <AlertDialog>
-        <AlertDialogTrigger asChild>
-          <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs text-destructive hover:text-destructive" disabled={loading}>
-            <Trash2 className="h-3.5 w-3.5" /> Eliminar
-          </Button>
-        </AlertDialogTrigger>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>¿Eliminar {selectedIds.length} páginas?</AlertDialogTitle>
-            <AlertDialogDescription>
-              Esta acción no se puede deshacer. Se eliminarán {selectedIds.length} páginas permanentemente del servidor.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancelar</AlertDialogCancel>
-            <AlertDialogAction onClick={handleBulkDelete}>Eliminar</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <Button
+        variant="ghost"
+        size="sm"
+        className="h-7 gap-1 text-xs text-destructive hover:text-destructive"
+        disabled={loading}
+        onClick={() => setShowDeleteDialog(true)}
+      >
+        <Trash2 className="h-3.5 w-3.5" /> Eliminar
+      </Button>
       <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={deselectAll}>
         <X className="h-3.5 w-3.5" /> Deseleccionar
       </Button>
+
+      <DeleteConfirmDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        onConfirm={handleBulkDelete}
+        itemCount={selectedIds.length}
+      />
     </div>
   )
 }

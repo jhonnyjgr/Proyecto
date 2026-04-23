@@ -141,6 +141,22 @@
   animation: plasmaGradient 8s ease infinite;
 }
 
+/* AI searching animation */
+@keyframes aiSearchPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+@keyframes aiSearchGlow {
+  0% { box-shadow: 0 0 5px rgba(168, 85, 247, 0.4); }
+  50% { box-shadow: 0 0 20px rgba(168, 85, 247, 0.8), 0 0 40px rgba(59, 130, 246, 0.3); }
+  100% { box-shadow: 0 0 5px rgba(168, 85, 247, 0.4); }
+}
+
+.plasma-search-container.ai-searching > div {
+  animation: plasmaGradient 2s ease infinite, aiSearchGlow 1.5s ease-in-out infinite;
+}
+
 /* Custom scrollbar */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;

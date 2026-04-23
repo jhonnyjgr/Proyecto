@@ -1,6 +1,8 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 
+const DELETE_KEY = '2700'
+
 // GET /api/pages/[id] - Obtener una página específica
 export async function GET(
   _request: Request,
@@ -40,12 +42,21 @@ export async function PATCH(
   }
 }
 
-// DELETE /api/pages/[id] - Eliminar una página
+// DELETE /api/pages/[id] - Eliminar una página (requiere clave)
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Verify delete key from headers
+    const deleteKey = request.headers.get('x-delete-key')
+    if (deleteKey !== DELETE_KEY) {
+      return NextResponse.json(
+        { error: 'Clave de eliminación incorrecta. Se requiere autorización.' },
+        { status: 403 }
+      )
+    }
+
     const { id } = await params
     await db.page.delete({ where: { id } })
     return NextResponse.json({ success: true })

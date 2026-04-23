@@ -23,6 +23,7 @@ import {
 } from '@/components/ui/dialog'
 import { type PageItem, getCategoryColor } from '@/stores/page-store'
 import { usePageStore } from '@/stores/page-store'
+import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { toast } from 'sonner'
 
 interface PageCardProps {
@@ -33,7 +34,7 @@ interface PageCardProps {
 
 export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
   const [showDetails, setShowDetails] = useState(false)
-  const [deleting, setDeleting] = useState(false)
+  const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [favoriting, setFavoriting] = useState(false)
   const toggleFavorite = usePageStore((s) => s.toggleFavorite)
   const deletePage = usePageStore((s) => s.deletePage)
@@ -51,15 +52,8 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
   }
 
   const handleDelete = async () => {
-    setDeleting(true)
-    try {
-      await deletePage(page.id)
-      toast.success('Página eliminada')
-    } catch {
-      toast.error('Error al eliminar la página')
-    } finally {
-      setDeleting(false)
-    }
+    await deletePage(page.id)
+    toast.success('Página eliminada')
   }
 
   const handleFavorite = async () => {
@@ -143,15 +137,18 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleCopyLink}>
             <Copy className="h-3.5 w-3.5 text-muted-foreground" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleDelete} disabled={deleting}>
-            {deleting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin text-destructive" />
-            ) : (
-              <Trash2 className="h-3.5 w-3.5 text-destructive" />
-            )}
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowDeleteDialog(true)}>
+            <Trash2 className="h-3.5 w-3.5 text-destructive" />
           </Button>
         </div>
       </motion.div>
+
+      {/* Delete Confirmation Dialog with Key */}
+      <DeleteConfirmDialog
+        open={showDeleteDialog}
+        onOpenChange={setShowDeleteDialog}
+        onConfirm={handleDelete}
+      />
 
       {/* Details Dialog */}
       <Dialog open={showDetails} onOpenChange={setShowDetails}>

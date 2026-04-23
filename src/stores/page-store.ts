@@ -34,6 +34,7 @@ interface PageStore {
   deleteMultiple: (ids: string[]) => Promise<void>
   toggleFavorite: (id: string) => Promise<void>
   restoreFromBackup: (backupPages: { name: string; description: string; url: string; category?: string; favorite?: boolean }[]) => Promise<void>
+  reorderPages: (fromIndex: number, toIndex: number) => void
 
   // UI actions (local only)
   toggleSelect: (id: string) => void
@@ -132,7 +133,10 @@ export const usePageStore = create<PageStore>()((set, get) => ({
 
   deletePage: async (id) => {
     try {
-      const res = await fetch(`/api/pages/${id}`, { method: 'DELETE' })
+      const res = await fetch(`/api/pages/${id}`, {
+        method: 'DELETE',
+        headers: { 'x-delete-key': '2700' },
+      })
       if (res.ok) {
         set({
           pages: get().pages.filter((p) => p.id !== id),
@@ -148,7 +152,7 @@ export const usePageStore = create<PageStore>()((set, get) => ({
     try {
       const res = await fetch('/api/pages', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-delete-key': '2700' },
         body: JSON.stringify({ action: 'deleteMultiple', ids }),
       })
       if (res.ok) {
@@ -205,6 +209,15 @@ export const usePageStore = create<PageStore>()((set, get) => ({
   },
 
   // ========== LOCAL UI ACTIONS ==========
+
+  reorderPages: (fromIndex, toIndex) => {
+    const pages = [...get().pages]
+    const [moved] = pages.splice(fromIndex, 1)
+    pages.splice(toIndex, 0, moved)
+    // Update order values
+    const reordered = pages.map((p, i) => ({ ...p, order: i }))
+    set({ pages: reordered })
+  },
 
   toggleSelect: (id) => {
     const selected = get().selectedIds

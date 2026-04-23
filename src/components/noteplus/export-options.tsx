@@ -10,8 +10,8 @@ export function ExportOptions() {
   const selectedIds = usePageStore((s) => s.selectedIds)
 
   const getSelectedPages = () => {
-    if (selectedIds.size > 0) {
-      return pages.filter((p) => selectedIds.has(p.id))
+    if (selectedIds.length > 0) {
+      return pages.filter((p) => selectedIds.includes(p.id))
     }
     return pages
   }
