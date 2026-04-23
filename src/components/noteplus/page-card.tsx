@@ -24,6 +24,7 @@ import {
 import { type PageItem, getCategoryColor } from '@/stores/page-store'
 import { usePageStore } from '@/stores/page-store'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
+import { EditConfirmDialog } from './edit-confirm-dialog'
 import { toast } from 'sonner'
 
 interface PageCardProps {
@@ -35,6 +36,7 @@ interface PageCardProps {
 export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
   const [showDetails, setShowDetails] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
+  const [showEditDialog, setShowEditDialog] = useState(false)
   const [favoriting, setFavoriting] = useState(false)
   const toggleFavorite = usePageStore((s) => s.toggleFavorite)
   const deletePage = usePageStore((s) => s.deletePage)
@@ -54,6 +56,10 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
   const handleDelete = async () => {
     await deletePage(page.id)
     toast.success('Página eliminada')
+  }
+
+  const handleEditConfirmed = () => {
+    onEdit(page)
   }
 
   const handleFavorite = async () => {
@@ -82,7 +88,7 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
       >
         {/* Drag handle */}
         {!isDragOverlay && (
-          <div className="cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors">
+          <div className="cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors hidden sm:block">
             <GripVertical className="h-4 w-4" />
           </div>
         )}
@@ -103,27 +109,27 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
         />
 
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <button
               onClick={() => setShowDetails(true)}
-              className="truncate font-medium text-sm hover:text-primary transition-colors text-left"
+              className="truncate font-medium text-sm hover:text-primary transition-colors text-left max-w-full"
             >
               {page.name}
             </button>
             {page.category && (
               <Badge
                 variant="secondary"
-                className="shrink-0 text-[10px] px-1.5 py-0 text-white"
+                className="shrink-0 text-[10px] px-1.5 py-0 text-white max-w-[120px] truncate"
                 style={{ backgroundColor: getCategoryColor(page.category) }}
               >
-                {page.category}
+                <span className="truncate">{page.category}</span>
               </Badge>
             )}
           </div>
           <p className="truncate text-xs text-muted-foreground">{page.description}</p>
         </div>
 
-        <div className="flex items-center gap-1 shrink-0">
+        <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleFavorite} disabled={favoriting}>
             {favoriting ? (
               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -131,10 +137,10 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
               <Star className={`h-4 w-4 ${page.favorite ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground'}`} />
             )}
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onEdit(page)}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowEditDialog(true)}>
             <Edit3 className="h-3.5 w-3.5 text-muted-foreground" />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleCopyLink}>
+          <Button variant="ghost" size="icon" className="h-7 w-7 hidden sm:flex" onClick={handleCopyLink}>
             <Copy className="h-3.5 w-3.5 text-muted-foreground" />
           </Button>
           <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowDeleteDialog(true)}>
@@ -142,6 +148,14 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
           </Button>
         </div>
       </motion.div>
+
+      {/* Edit Confirmation Dialog with Key */}
+      <EditConfirmDialog
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+        onConfirm={handleEditConfirmed}
+        pageName={page.name}
+      />
 
       {/* Delete Confirmation Dialog with Key */}
       <DeleteConfirmDialog

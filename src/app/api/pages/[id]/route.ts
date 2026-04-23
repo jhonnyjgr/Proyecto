@@ -1,7 +1,7 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
 
-const DELETE_KEY = '2700'
+const ADMIN_KEY = '2700'
 
 // GET /api/pages/[id] - Obtener una página específica
 export async function GET(
@@ -21,12 +21,21 @@ export async function GET(
   }
 }
 
-// PATCH /api/pages/[id] - Actualizar una página
+// PATCH /api/pages/[id] - Actualizar una página (requiere clave)
 export async function PATCH(
   request: Request,
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
+    // Verify admin key from headers for edit operations
+    const adminKey = request.headers.get('x-admin-key')
+    if (adminKey !== ADMIN_KEY) {
+      return NextResponse.json(
+        { error: 'Clave de edición incorrecta. Se requiere autorización.' },
+        { status: 403 }
+      )
+    }
+
     const { id } = await params
     const body = await request.json()
 
@@ -50,7 +59,7 @@ export async function DELETE(
   try {
     // Verify delete key from headers
     const deleteKey = request.headers.get('x-delete-key')
-    if (deleteKey !== DELETE_KEY) {
+    if (deleteKey !== ADMIN_KEY) {
       return NextResponse.json(
         { error: 'Clave de eliminación incorrecta. Se requiere autorización.' },
         { status: 403 }

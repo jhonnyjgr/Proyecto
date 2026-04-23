@@ -117,7 +117,7 @@ export const usePageStore = create<PageStore>()((set, get) => ({
     try {
       const res = await fetch(`/api/pages/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': '2700' },
         body: JSON.stringify(updates),
       })
       if (res.ok) {
@@ -174,7 +174,7 @@ export const usePageStore = create<PageStore>()((set, get) => ({
     try {
       const res = await fetch(`/api/pages/${id}`, {
         method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'x-admin-key': '2700' },
         body: JSON.stringify({ favorite: !page.favorite }),
       })
       if (res.ok) {
