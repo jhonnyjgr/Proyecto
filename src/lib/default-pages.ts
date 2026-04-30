@@ -57,7 +57,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Claude",
-    description: "Claude AI es un avanzado asistente conversacional de IA desarrollado por Anthropic que acepta entradas de texto, audio e imagen, y que se enfoca en generar contenido, resumir documentos, programar y razonar de forma profunda bajo un marco ético de IA constitucional. Ideal para crear páginas web y cuadernillos, materiales didácticos. Ect.",
+    description: "Claude AI es un avanzado asistente conversacional de IA desarrollado por Anthropic que acepta entradas de texto, audio e imagen, y que se enfoca en generar contenido, resumir documentos, programar y razonar de forma profunda bajo un marco ético de IA constitucional. Ideal para crear páginas web y cuadernillos, materiales didácticos.",
     url: "https://claude.ai/",
     category: "AI",
     favorite: false,
@@ -65,7 +65,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "I love PDF",
-    description: "iLovePDF Online, es una plataforma en línea que ofrece herramientas para editar, convertir, comprimir, unir, dividir y proteger archivos PDF. Permite transformar documentos desde y hacia formatos como Word, Excel, PowerPoint, JPG y HTML; añadir marcas de agua, números de página, firmas o censura; realizar tareas como rotar, recortar, reparar y optimizar PDFs, aplicar OCR para extraer texto de imágenes, comparar versiones, bloquear o desbloquear archivos y automatizar flujos de trabajo, todo desde una interfaz sencilla y accesible.",
+    description: "iLovePDF Online, es una plataforma en línea que ofrece herramientas para editar, convertir, comprimir, unir, dividir y proteger archivos PDF. Permite transformar documentos desde y hacia formatos como Word, Excel, PowerPoint, JPG y HTML.",
     url: "https://www.ilovepdf.com/es",
     category: "Herramientas",
     favorite: false,
@@ -73,7 +73,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Perplexity AI",
-    description: "Perplexity es un motor de búsqueda conversacional impulsado por IA que responde a tus preguntas con explicaciones claras, actualizadas y respaldadas por citas de fuentes verificables; funciona como un \"asistente de investigación\" que sintetiza información de la web en vez de solo ofrecer enlaces.",
+    description: "Perplexity es un motor de búsqueda conversacional impulsado por IA que responde a tus preguntas con explicaciones claras, actualizadas y respaldadas por citas de fuentes verificables.",
     url: "https://www.perplexity.ai/",
     category: "AI",
     favorite: false,
@@ -81,7 +81,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Ideogram AI",
-    description: "Ideogram AI es una herramienta de generación de imágenes mediante IA que convierte descripciones de texto en gráficos visuales de alta calidad, permitiendo también cargar referencias de estilo para mantener coherencia estética y generar imágenes con tipografías legibles y diseños estilizados.",
+    description: "Ideogram AI es una herramienta de generación de imágenes mediante IA que convierte descripciones de texto en gráficos visuales de alta calidad.",
     url: "https://ideogram.ai/",
     category: "AI",
     favorite: false,
@@ -89,7 +89,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Cobalt Tools",
-    description: "Cobalt cobalt.tools, es una aplicación web de código abierto que permite descargar vídeos, audios, imágenes y GIFs desde múltiples plataformas sin publicidad, rastreadores o muros de pago: solo pegas el enlace y listo.",
+    description: "Cobalt cobalt.tools, es una aplicación web de código abierto que permite descargar vídeos, audios, imágenes y GIFs desde múltiples plataformas sin publicidad ni rastreadores.",
     url: "https://cobalt.tools/",
     category: "Herramientas",
     favorite: false,
@@ -97,7 +97,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Biblioteca Virtual",
-    description: "BIBLIOTECA VIRTUAL - INFINITE SPACE 7  Explora un universo ilimitado de conocimiento en *INFINITE SPACE 7,* tu *Biblioteca Virtual.*  Accede a una amplia colección de recursos educativos y literarios, disponibles en todo momento y desde cualquier lugar.",
+    description: "BIBLIOTECA VIRTUAL - INFINITE SPACE 7. Explora un universo ilimitado de conocimiento en tu Biblioteca Virtual.",
     url: "https://t.me/infinitespace7",
     category: "Herramientas",
     favorite: false,
@@ -113,15 +113,15 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Convertio",
-    description: "Convertio es un convertidor de archivos en línea que soporta más de *300 formatos (documentos, imágenes, audio, video, eBooks, archivos comprimidos, etc.)* y más de *25,600 combinaciones de conversión.*  Sus conversiones se realizan en la nube (no usan recursos de tu dispositivo) y puede ajustar parámetros (como la calidad o el códec de video) antes de convertir.  Garantiza privacidad borrando los archivos subidos de inmediato y los convertidos después de 24 h.  funciona en cualquier dispositivo a través del navegador.",
+    description: "Convertio es un convertidor de archivos en línea que soporta más de 300 formatos y más de 25,600 combinaciones de conversión.",
     url: "https://convertio.co/es/",
     category: "Herramientas",
     favorite: false,
     order: 14,
   },
   {
-    name: "huggingface",
-    description: "Chat Ai código abierto",
+    name: "Hugging Face",
+    description: "Chat AI código abierto",
     url: "https://huggingface.co/chat",
     category: "AI",
     favorite: false,
@@ -129,7 +129,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Pasa tus videos de YouTube a texto",
-    description: "El Desgrabador de Chequeado es una herramienta web que convierte audios o vídeos (subidos o desde YouTube) en texto editable usando IA entrenada en español, ideal para periodistas, docentes, estudiantes, investigadores y creadores de contenido. (Solo trabaja con videos que tienen transcripción)",
+    description: "El Desgrabador de Chequeado convierte audios o vídeos en texto editable usando IA entrenada en español.",
     url: "https://chequeado.com/desgrabador/",
     category: "Herramientas",
     favorite: false,
@@ -137,7 +137,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Dola",
-    description: "Tremenda aplicación, te ayuda a trabajar, estudiar o crear: puede redactar textos, resumir artículos, generar imágenes con IA, planificar ideas o simplemente conversar.  Además, permite entrada por voz para hablar con la IA, y tienes la opción de escuchar las respuestas con una voz agradable en varios idiomas incluyendo el español.",
+    description: "Aplicación que te ayuda a trabajar, estudiar o crear: puede redactar textos, resumir artículos, generar imágenes con IA, planificar ideas o simplemente conversar.",
     url: "https://play.google.com/store/apps/details?id=com.larus.wolf",
     category: "AI",
     favorite: false,
@@ -145,7 +145,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Padlet",
-    description: "Padlet es una plataforma en línea que permite crear tableros digitales colaborativos tipo mural donde puedes añadir texto, imágenes, vídeos, enlaces, audio y otros recursos; es muy útil para trabajo en equipo, educación o lluvia de ideas, ya que permite que varias personas aporten y organizan contenido visualmente.",
+    description: "Plataforma en línea que permite crear tableros digitales colaborativos tipo mural donde puedes añadir texto, imágenes, vídeos, enlaces, audio y otros recursos.",
     url: "https://padlet.com/",
     category: "Herramientas",
     favorite: false,
@@ -153,7 +153,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Plickers",
-    description: "Plickers es una herramienta educativa que permite a los profesores hacer preguntas de opción múltiple o verdadero/falso y recoger las respuestas en tiempo real sin que los alumnos necesiten usar dispositivos: cada estudiante usa una tarjeta con un código que el docente escanea con su celular para registrar sus respuestas.",
+    description: "Herramienta educativa que permite a los profesores hacer preguntas de opción múltiple y recoger las respuestas en tiempo real sin que los alumnos necesiten dispositivos.",
     url: "https://get.plickers.com/",
     category: "Herramientas",
     favorite: false,
@@ -161,7 +161,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Clase Flix",
-    description: "Claseflix es una plataforma de cursos online que dice ofrecer un catálogo de formación (programación, marketing, idiomas, diseño, emprendimiento, etc.) con una interfaz tipo \"streaming educativo\", algunos gratis y otros de pago, con opción de certificar lo aprendido.",
+    description: "Plataforma de cursos online con un catálogo de formación en programación, marketing, idiomas, diseño, emprendimiento, etc. con una interfaz tipo streaming educativo.",
     url: "https://claseflix.io",
     category: "Educación",
     favorite: false,
@@ -169,7 +169,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Libro abierto",
-    description: "Libro Abierto es la plataforma del *MINERD* que ofrece libros de texto *gratuitos* en formato físico y digital para todos los niveles: Inicial, Primaria y Secundaria. Hasta ahora el proyecto ha creado *195 libros,* de los cuales *72 están disponibles en versión digital* para descargar desde cualquier dispositivo. Los materiales abarcan todas las asignaturas del currículo oficial (Lengua, Matemática, Ciencias Sociales, Naturales, lenguas extranjeras, formación humana, etc.) y recientemente la plataforma incorporó un *chatbot con IA* para ayudar a los estudiantes a resolver dudas y entender mejor sus contenidos.",
+    description: "Plataforma del MINERD que ofrece libros de texto gratuitos en formato físico y digital para todos los niveles: Inicial, Primaria y Secundaria.",
     url: "https://libroabierto.do/",
     category: "Educación",
     favorite: false,
@@ -184,8 +184,8 @@ export const DEFAULT_PAGES = [
     order: 22,
   },
   {
-    name: "Misiles wiki",
-    description: "MuscleWiki es una plataforma gratuita donde eliges un músculo del cuerpo y te muestra ejercicios específicos con videos e instrucciones. También crea rutinas personalizadas según tu objetivo, el equipo que tengas y tu nivel. Incluye calculadoras de calorías, macros y fuerza. Es segura y útil para principiantes e intermedios, aunque en ejercicios avanzados puede faltar detalle técnico.",
+    name: "Muscle Wiki",
+    description: "Plataforma gratuita donde eliges un músculo del cuerpo y te muestra ejercicios específicos con videos e instrucciones. También crea rutinas personalizadas.",
     url: "https://musclewiki.com/",
     category: "Herramientas",
     favorite: false,
@@ -193,7 +193,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Libro de inglés",
-    description: "Inglés Fluido, Volumen 1 es tu compañero perfecto para iniciar o fortalecer tu viaje en el aprendizaje del inglés.   Diseñado para estudiantes de nivel básico a intermedio, este libro te proporcionará las herramientas necesarias para construir una base sólida en el idioma.  Con lecciones estructuradas y ejemplos prácticos, avanzarás de manera efectiva en tu dominio del inglés. Y lo mejor de todo es que puedes obtenerlo completamente gratis",
+    description: "Inglés Fluido, Volumen 1. Diseñado para estudiantes de nivel básico a intermedio, proporciona las herramientas necesarias para construir una base sólida en el idioma.",
     url: "https://inglesfluidovolumen1.netlify.app/",
     category: "Educación",
     favorite: false,
@@ -208,8 +208,8 @@ export const DEFAULT_PAGES = [
     order: 25,
   },
   {
-    name: "Nodo Ai",
-    description: "Nodo ai es una plataforma de comercio local y búsqueda inteligente que te permite encontrar productos, servicios, tiendas y profesionales cerca de ti, así como publicar y vender tus propios productos o servicios rápidamente desde tu móvil; está diseñada para conectar compradores y comerciantes, con opciones para destacar anuncios y facilitar descubrimientos locales de forma sencilla y rápida.",
+    name: "Nodo AI",
+    description: "Plataforma de comercio local y búsqueda inteligente que te permite encontrar productos, servicios, tiendas y profesionales cerca de ti.",
     url: "https://play.google.com/store/apps/details?id=com.nodoia.nodo",
     category: "Herramientas",
     favorite: false,
@@ -217,7 +217,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Salud",
-    description: "Seguros Medicos 👉 Consulta fácilmente cuánto tienes disponible en tu seguro de salud 🏥💳 Solo ingresa al siguiente enlace y verifica tu afiliación y cobertura en segundos  ¡Infórmate y cuida tu salud!",
+    description: "Seguros Médicos. Consulta fácilmente cuánto tienes disponible en tu seguro de salud. Solo ingresa al siguiente enlace y verifica tu afiliación y cobertura.",
     url: "https://www.sisalril.gob.do/consulta-de-afiliacion/",
     category: "Salud",
     favorite: false,
@@ -225,7 +225,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Klaso",
-    description: "Klaso es una plataforma educativa moderna diseñada para gestionar clases, estudiantes, asistencia y evaluaciones desde cualquier dispositivo; permite a docentes y escuelas organizar aulas, registrar notas y evidencias, y llevar el control académico de manera digital e intuitiva.   *Klaso* En otras palabras, funciona como una herramienta para administrar tu aula y mejorar la organización escolar, facilitando tareas que normalmente se hacen a mano o en papel.",
+    description: "Plataforma educativa moderna diseñada para gestionar clases, estudiantes, asistencia y evaluaciones desde cualquier dispositivo.",
     url: "https://klaso.online",
     category: "Educación",
     favorite: false,
@@ -233,7 +233,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "Chat GPT Local",
-    description: "Chat gpt en local",
+    description: "Chat GPT en local",
     url: "https://www.nomic.ai/gpt4all",
     category: "AI",
     favorite: false,
@@ -241,7 +241,7 @@ export const DEFAULT_PAGES = [
   },
   {
     name: "CAP",
-    description: "Cap es una herramienta open source y multiplataforma para grabar y compartir pantalla de forma rápida y sencilla, diseñada para ser ligera, potente y visualmente atractiva; permite capturar y compartir grabaciones en segundos mediante una interfaz intuitiva, sin consumir muchos recursos del sistema, lo que la hace ideal para trabajo remoto, creación de tutoriales, presentaciones, soporte al cliente, contenido educativo y reporte de errores, destacándose como una alternativa práctica y accesible frente a soluciones propietarias, especialmente en entornos colaborativos y distribuidos. 🎥💻🚀 Disponible para Mac OS y Windows",
+    description: "Herramienta open source y multiplataforma para grabar y compartir pantalla de forma rápida y sencilla. Disponible para Mac OS y Windows.",
     url: "https://cap.so/download",
     category: "Herramientas",
     favorite: false,

@@ -44,10 +44,8 @@ export function SearchBar({ ref }: SearchBarProps) {
       inputRef.current?.focus()
       return
     }
-
     setIsSearching(true)
     setSearchMessage('Buscando')
-
     let idx = 0
     const animateMessages = () => {
       idx = (idx + 1) % SEARCH_MESSAGES.length
@@ -55,7 +53,6 @@ export function SearchBar({ ref }: SearchBarProps) {
       animFrameRef.current = setTimeout(animateMessages, 350)
     }
     animFrameRef.current = setTimeout(animateMessages, 350)
-
     setTimeout(() => {
       if (animFrameRef.current) clearTimeout(animFrameRef.current)
       setSearchMessage(`Se encontraron resultados para "${query}"`)

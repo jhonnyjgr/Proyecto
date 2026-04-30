@@ -76,7 +76,6 @@ export function DeleteConfirmDialog({
             {description || defaultDescription}
           </DialogDescription>
         </DialogHeader>
-
         <div className="grid gap-4 py-4">
           <div className="rounded-lg border border-destructive/20 bg-destructive/5 p-3">
             <div className="flex items-start gap-3">
@@ -90,32 +89,23 @@ export function DeleteConfirmDialog({
               </div>
             </div>
           </div>
-
           <div className="grid gap-2">
             <Label htmlFor="deleteKey">Clave de administrador</Label>
             <Input
               id="deleteKey"
               type="password"
               value={key}
-              onChange={(e) => {
-                setKey(e.target.value)
-                setError('')
-              }}
+              onChange={(e) => { setKey(e.target.value); setError('') }}
               placeholder="Ingresa la clave..."
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleConfirm()
-              }}
+              onKeyDown={(e) => { if (e.key === 'Enter') handleConfirm() }}
               className={error ? 'border-destructive' : ''}
             />
             {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
         </div>
-
         <DialogFooter>
           <Button variant="outline" onClick={() => handleClose(false)}>Cancelar</Button>
-          <Button variant="destructive" onClick={handleConfirm} disabled={!key}>
-            Eliminar
-          </Button>
+          <Button variant="destructive" onClick={handleConfirm} disabled={!key}>Eliminar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

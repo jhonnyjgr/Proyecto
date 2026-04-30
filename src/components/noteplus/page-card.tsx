@@ -1,7 +1,6 @@
 'use client'
 
 import { useState } from 'react'
-import { motion } from 'framer-motion'
 import {
   Star,
   Copy,
@@ -9,7 +8,6 @@ import {
   Edit3,
   ExternalLink,
   GripVertical,
-  Loader2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -21,7 +19,7 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog'
-import { type PageItem, getCategoryColor, ADMIN_KEY } from '@/stores/page-store'
+import { type PageItem, getCategoryColor } from '@/stores/page-store'
 import { usePageStore } from '@/stores/page-store'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { EditConfirmDialog } from './edit-confirm-dialog'
@@ -30,10 +28,10 @@ import { toast } from 'sonner'
 interface PageCardProps {
   page: PageItem
   onEdit: (page: PageItem) => void
-  isDragOverlay?: boolean
+  isDragging?: boolean
 }
 
-export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
+export function PageCard({ page, onEdit, isDragging }: PageCardProps) {
   const [showDetails, setShowDetails] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
   const [showEditDialog, setShowEditDialog] = useState(false)
@@ -68,21 +66,14 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
 
   return (
     <>
-      <motion.div
-        layout
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -10 }}
-        transition={{ duration: 0.2 }}
+      <div
         className={`group relative flex items-center gap-3 rounded-xl border bg-card p-3 transition-all hover:shadow-md ${
           isSelected ? 'ring-2 ring-primary/50' : ''
-        } ${isDragOverlay ? 'shadow-xl rotate-2' : ''}`}
+        } ${isDragging ? 'shadow-xl rotate-2' : ''}`}
       >
-        {!isDragOverlay && (
-          <div className="cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors hidden sm:block">
-            <GripVertical className="h-4 w-4" />
-          </div>
-        )}
+        <div className="cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors hidden sm:block">
+          <GripVertical className="h-4 w-4" />
+        </div>
 
         <Checkbox
           checked={isSelected}
@@ -134,7 +125,7 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
             <Trash2 className="h-3.5 w-3.5 text-destructive" />
           </Button>
         </div>
-      </motion.div>
+      </div>
 
       <EditConfirmDialog
         open={showEditDialog}
@@ -193,17 +184,13 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
               <span className="text-sm font-medium text-muted-foreground">Creada</span>
               <p className="mt-1 text-sm">
                 {new Date(page.createdAt).toLocaleDateString('es-ES', {
-                  year: 'numeric',
-                  month: 'long',
-                  day: 'numeric',
+                  year: 'numeric', month: 'long', day: 'numeric',
                 })}
               </p>
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setShowDetails(false)}>
-              Cerrar
-            </Button>
+            <Button variant="outline" onClick={() => setShowDetails(false)}>Cerrar</Button>
             <Button onClick={handleCopyLink}>
               <Copy className="h-4 w-4 mr-1" /> Copiar Link
             </Button>

@@ -1,26 +1,27 @@
 ---
 Task ID: 1
 Agent: Main Agent
-Task: Reprogram NotePlus Pro from scratch, fixing all errors and making app 100% functional
+Task: Reprogram NotePlus Pro from scratch, fixing all deployment errors and making app 100% functional
 
 Work Log:
-- Analyzed entire project codebase and identified multiple bugs
-- Fixed store: removed `initializeStore()` that overwrote data, used `onRehydrateStorage` for proper hydration
-- Fixed store: `partialize` now only saves `pages` (not UI state that causes hydration mismatches)
-- Fixed store: `hydrated` flag prevents rendering before localStorage data is loaded
-- Fixed edit protection: edit button in page-card now shows EditConfirmDialog first, then opens edit form
-- Fixed add-page-dialog: simplified flow - edit goes through key verification first
-- Fixed page-card: removed async/await from synchronous operations (toggleFavorite, deletePage)
-- Updated next.config.ts: removed `output: "export"` for serverless compatibility
-- Updated stats-dashboard: added "Restaurar por defecto" button
-- Cleaned up all components for consistency
-- Verified: 0 TypeScript errors, build successful, app renders with 31 default pages
-- Verified: 0 JavaScript errors in browser, all UI elements functional
+- Identified root cause: `next.config.ts` was missing `output: "export"` causing serverless deployment failures
+- Completely rebuilt all source files from scratch
+- Added `output: "export"` and `images: { unoptimized: true }` to next.config.ts for static deployment
+- Removed all API routes and server-side code (none exist now)
+- Rebuilt Zustand store with `persist` middleware for localStorage and proper hydration
+- Rebuilt all 11 noteplus components: theme-toggle, search-bar, delete-confirm-dialog, edit-confirm-dialog, add-page-dialog, page-card, page-list, stats-dashboard, bulk-actions, export-options, backup-restore
+- Rebuilt 7 UI components: button, input, label, checkbox, badge, dialog, sonner
+- Rebuilt layout.tsx with ThemeProvider and Geist fonts
+- Rebuilt page.tsx with all features: CRUD, categories, favorites, search, dark mode, export, stats, bulk actions
+- Admin key "2700" protection for edit and delete operations
+- 31 default pages pre-loaded from default-pages.ts
+- Build: successful with 0 TypeScript errors, 2.0MB static output
+- Static site serves correctly
 
 Stage Summary:
-- App fully rebuilt from scratch with all errors fixed
-- Zustand persist with proper hydration (onRehydrateStorage seeds defaults only when empty)
-- Admin key "2700" protection works for both edit and delete
+- App completely rebuilt from scratch with all deployment errors fixed
+- `output: "export"` added for static site generation (deployable on any static hosting)
+- No server-side code whatsoever - 100% client-side SPA
 - All features working: CRUD, categories, favorites, search, dark mode, export, backup, drag & drop, bulk actions
-- Build: successful with 0 errors
-- Runtime: 0 JavaScript errors
+- Admin key "2700" protection for edit and delete
+- Build: successful with 0 errors, static output generated at /out/

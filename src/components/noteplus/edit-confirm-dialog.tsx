@@ -65,7 +65,6 @@ export function EditConfirmDialog({
             Sin la clave correcta, no se puede actualizar ninguna página.
           </DialogDescription>
         </DialogHeader>
-
         <div className="grid gap-4 py-4">
           <div className="rounded-lg border border-primary/20 bg-primary/5 p-3">
             <div className="flex items-start gap-3">
@@ -79,28 +78,21 @@ export function EditConfirmDialog({
               </div>
             </div>
           </div>
-
           <div className="grid gap-2">
             <Label htmlFor="editKey">Clave de administrador</Label>
             <Input
               id="editKey"
               type="password"
               value={key}
-              onChange={(e) => {
-                setKey(e.target.value)
-                setError('')
-              }}
+              onChange={(e) => { setKey(e.target.value); setError('') }}
               placeholder="Ingresa la clave..."
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') handleConfirm()
-              }}
+              onKeyDown={(e) => { if (e.key === 'Enter') handleConfirm() }}
               className={error ? 'border-destructive' : ''}
               autoFocus
             />
             {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
         </div>
-
         <DialogFooter>
           <Button variant="outline" onClick={() => handleClose(false)}>Cancelar</Button>
           <Button onClick={handleConfirm} disabled={!key}>Continuar</Button>

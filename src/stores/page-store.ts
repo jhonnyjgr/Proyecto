@@ -1,3 +1,5 @@
+'use client'
+
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { DEFAULT_PAGES } from '@/lib/default-pages'
@@ -20,7 +22,6 @@ export type SortOption = 'name' | 'date' | 'category'
 export type SortDirection = 'asc' | 'desc'
 
 interface PageStore {
-  // Data
   pages: PageItem[]
   searchQuery: string
   selectedIds: string[]
@@ -31,7 +32,6 @@ interface PageStore {
   activeCategory: string | null
   hydrated: boolean
 
-  // Core CRUD
   addPage: (page: Omit<PageItem, 'id' | 'favorite' | 'createdAt' | 'updatedAt' | 'order'>) => void
   editPage: (id: string, updates: Partial<Omit<PageItem, 'id' | 'createdAt' | 'updatedAt'>>) => boolean
   deletePage: (id: string) => void
@@ -41,7 +41,6 @@ interface PageStore {
   reorderPages: (fromIndex: number, toIndex: number) => void
   resetToDefaults: () => void
 
-  // UI actions
   toggleSelect: (id: string) => void
   selectAll: () => void
   deselectAll: () => void
@@ -52,7 +51,6 @@ interface PageStore {
   toggleAllPagesVisible: () => void
   setActiveCategory: (category: string | null) => void
 
-  // Computed helpers
   getFilteredPages: () => PageItem[]
   getFavoritePages: () => PageItem[]
   getSortedPages: (pages: PageItem[]) => PageItem[]
@@ -117,8 +115,6 @@ export const usePageStore = create<PageStore>()(
       activeCategory: null,
       hydrated: false,
 
-      // ========== CRUD ==========
-
       addPage: (pageData) => {
         const pages = get().pages
         const now = new Date().toISOString()
@@ -141,11 +137,7 @@ export const usePageStore = create<PageStore>()(
         const pages = get().pages
         const index = pages.findIndex((p) => p.id === id)
         if (index === -1) return false
-        const updated = {
-          ...pages[index],
-          ...updates,
-          updatedAt: new Date().toISOString(),
-        }
+        const updated = { ...pages[index], ...updates, updatedAt: new Date().toISOString() }
         const newPages = [...pages]
         newPages[index] = updated
         set({ pages: newPages })
@@ -170,9 +162,7 @@ export const usePageStore = create<PageStore>()(
       toggleFavorite: (id) => {
         set({
           pages: get().pages.map((p) =>
-            p.id === id
-              ? { ...p, favorite: !p.favorite, updatedAt: new Date().toISOString() }
-              : p
+            p.id === id ? { ...p, favorite: !p.favorite, updatedAt: new Date().toISOString() } : p
           ),
         })
       },
@@ -184,7 +174,6 @@ export const usePageStore = create<PageStore>()(
         let restored = 0
         const now = new Date().toISOString()
         const newPages = [...pages]
-
         for (const bp of backupPages) {
           if (!existingUrls.has(bp.url)) {
             newPages.push({
@@ -201,7 +190,6 @@ export const usePageStore = create<PageStore>()(
             restored++
           }
         }
-
         set({ pages: newPages })
         return restored
       },
@@ -217,33 +205,22 @@ export const usePageStore = create<PageStore>()(
         set({ pages: createDefaultPages(), selectedIds: [] })
       },
 
-      // ========== UI ACTIONS ==========
-
       toggleSelect: (id) => {
         const selected = get().selectedIds
-        set({
-          selectedIds: selected.includes(id)
-            ? selected.filter((sid) => sid !== id)
-            : [...selected, id],
-        })
+        set({ selectedIds: selected.includes(id) ? selected.filter((sid) => sid !== id) : [...selected, id] })
       },
 
       selectAll: () => {
         set({ selectedIds: get().getFilteredPages().map((p) => p.id) })
       },
 
-      deselectAll: () => {
-        set({ selectedIds: [] })
-      },
-
+      deselectAll: () => { set({ selectedIds: [] }) },
       setSearchQuery: (query) => set({ searchQuery: query }),
       setSortBy: (sortBy) => set({ sortBy }),
       setSortDirection: (dir) => set({ sortDirection: dir }),
       toggleFavoritesVisible: () => set({ favoritesVisible: !get().favoritesVisible }),
       toggleAllPagesVisible: () => set({ allPagesVisible: !get().allPagesVisible }),
       setActiveCategory: (category) => set({ activeCategory: category }),
-
-      // ========== COMPUTED ==========
 
       getFilteredPages: () => {
         const { pages, searchQuery, activeCategory } = get()
@@ -273,15 +250,9 @@ export const usePageStore = create<PageStore>()(
         return [...pagesToSort].sort((a, b) => {
           let cmp = 0
           switch (sortBy) {
-            case 'name':
-              cmp = a.name.localeCompare(b.name)
-              break
-            case 'date':
-              cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
-              break
-            case 'category':
-              cmp = a.category.localeCompare(b.category)
-              break
+            case 'name': cmp = a.name.localeCompare(b.name); break
+            case 'date': cmp = new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime(); break
+            case 'category': cmp = a.category.localeCompare(b.category); break
           }
           return sortDirection === 'desc' ? -cmp : cmp
         })
@@ -293,12 +264,9 @@ export const usePageStore = create<PageStore>()(
     }),
     {
       name: 'noteplus-pro-storage',
-      partialize: (state) => ({
-        pages: state.pages,
-      }),
+      partialize: (state) => ({ pages: state.pages }),
       onRehydrateStorage: () => (state) => {
         if (state) {
-          // Mark as hydrated and seed defaults if empty
           if (!state.pages || state.pages.length === 0) {
             state.pages = createDefaultPages()
           }

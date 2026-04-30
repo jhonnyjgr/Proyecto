@@ -1,7 +1,6 @@
 'use client'
 
 import { useState, useEffect, useRef } from 'react'
-import { motion, AnimatePresence } from 'framer-motion'
 import {
   Plus,
   LayoutDashboard,
@@ -18,6 +17,7 @@ import { ExportOptions } from '@/components/noteplus/export-options'
 import { BackupRestore } from '@/components/noteplus/backup-restore'
 import { BulkActions } from '@/components/noteplus/bulk-actions'
 import { usePageStore, type PageItem, getCategoryColor } from '@/stores/page-store'
+import { Toaster } from 'sonner'
 
 export default function Home() {
   const [addDialogOpen, setAddDialogOpen] = useState(false)
@@ -65,7 +65,6 @@ export default function Home() {
     setActiveCategoryStore(newCategory)
   }
 
-  // Keyboard shortcuts
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
@@ -82,7 +81,6 @@ export default function Home() {
     return () => window.removeEventListener('keydown', handler)
   }, [])
 
-  // Wait for hydration to avoid SSR/client mismatch
   if (!mounted || !hydrated) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background">
@@ -94,7 +92,6 @@ export default function Home() {
 
   return (
     <div className="min-h-screen flex flex-col bg-background">
-      {/* Header */}
       <header className="sticky top-0 z-40 border-b bg-background/80 backdrop-blur-md">
         <div className="mx-auto max-w-4xl px-4 py-3">
           <div className="flex items-center justify-between">
@@ -131,7 +128,6 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Info Banner */}
       <div className="bg-primary/5 border-b">
         <div className="mx-auto max-w-4xl px-4 py-2 text-center">
           <p className="text-xs text-muted-foreground">
@@ -184,19 +180,7 @@ export default function Home() {
           </div>
         )}
 
-        <AnimatePresence>
-          {showStats && (
-            <motion.div
-              initial={{ height: 0, opacity: 0 }}
-              animate={{ height: 'auto', opacity: 1 }}
-              exit={{ height: 0, opacity: 0 }}
-              transition={{ duration: 0.3 }}
-              className="overflow-hidden"
-            >
-              <StatsDashboard />
-            </motion.div>
-          )}
-        </AnimatePresence>
+        {showStats && <StatsDashboard />}
 
         <BulkActions />
 
@@ -220,11 +204,7 @@ export default function Home() {
         />
 
         {pages.length === 0 && (
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            className="flex flex-col items-center justify-center py-16 text-center"
-          >
+          <div className="flex flex-col items-center justify-center py-16 text-center">
             <div className="mb-4 text-6xl">📋</div>
             <h3 className="text-xl font-semibold">No hay páginas guardadas</h3>
             <p className="mt-2 text-sm text-muted-foreground max-w-md">
@@ -235,7 +215,7 @@ export default function Home() {
               <Plus className="h-4 w-4" />
               Añadir tu primera página
             </Button>
-          </motion.div>
+          </div>
         )}
 
         <div className="flex flex-col gap-4 rounded-xl border bg-card/50 p-4 backdrop-blur-sm">
@@ -265,6 +245,7 @@ export default function Home() {
       </footer>
 
       <AddPageDialog open={addDialogOpen} onOpenChange={setAddDialogOpen} editPage={editingPage} />
+      <Toaster richColors position="bottom-right" />
     </div>
   )
 }

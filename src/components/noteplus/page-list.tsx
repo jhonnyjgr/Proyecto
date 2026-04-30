@@ -2,7 +2,6 @@
 
 import { usePageStore, type PageItem } from '@/stores/page-store'
 import { PageCard } from './page-card'
-import { AnimatePresence } from 'framer-motion'
 import {
   DndContext,
   closestCenter,
@@ -40,7 +39,7 @@ function SortablePageCard({ page, onEdit }: { page: PageItem; onEdit: (page: Pag
   return (
     <div ref={setNodeRef} style={style} {...attributes}>
       <div {...listeners} className="contents">
-        <PageCard page={page} onEdit={onEdit} isDragOverlay={isDragging} />
+        <PageCard page={page} onEdit={onEdit} isDragging={isDragging} />
       </div>
     </div>
   )
@@ -111,17 +110,15 @@ export function PageList({ pages, onEdit, title, visible, onToggleVisible, showS
         <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
           <SortableContext items={pages.map((p) => p.id)} strategy={verticalListSortingStrategy}>
             <div className="flex flex-col gap-2 max-h-[500px] overflow-y-auto custom-scrollbar pr-1">
-              <AnimatePresence mode="popLayout">
-                {pages.length === 0 ? (
-                  <p className="py-8 text-center text-sm text-muted-foreground">
-                    No hay páginas en esta sección
-                  </p>
-                ) : (
-                  pages.map((page) => (
-                    <SortablePageCard key={page.id} page={page} onEdit={onEdit} />
-                  ))
-                )}
-              </AnimatePresence>
+              {pages.length === 0 ? (
+                <p className="py-8 text-center text-sm text-muted-foreground">
+                  No hay páginas en esta sección
+                </p>
+              ) : (
+                pages.map((page) => (
+                  <SortablePageCard key={page.id} page={page} onEdit={onEdit} />
+                ))
+              )}
             </div>
           </SortableContext>
         </DndContext>

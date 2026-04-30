@@ -36,7 +36,6 @@ export function AddPageDialog({ open, onOpenChange, editPage }: AddPageDialogPro
   const editPageStore = usePageStore((s) => s.editPage)
   const prevOpenRef = useRef(false)
 
-  // Reset/populate form when dialog opens
   useEffect(() => {
     if (open && !prevOpenRef.current) {
       if (editPage) {
@@ -66,7 +65,6 @@ export function AddPageDialog({ open, onOpenChange, editPage }: AddPageDialogPro
 
   const handleSubmit = () => {
     if (!name.trim() || !description.trim() || !url.trim()) return
-
     const finalCategory = category === 'custom' ? customCategory.trim() : category
 
     if (editPage) {
@@ -102,31 +100,15 @@ export function AddPageDialog({ open, onOpenChange, editPage }: AddPageDialogPro
         <div className="grid gap-4 py-4">
           <div className="grid gap-2">
             <Label htmlFor="pageName">Nombre de la página</Label>
-            <Input
-              id="pageName"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              placeholder="Ej: Google"
-            />
+            <Input id="pageName" value={name} onChange={(e) => setName(e.target.value)} placeholder="Ej: Google" />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="pageDescription">Descripción</Label>
-            <Input
-              id="pageDescription"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Ej: Motor de búsqueda"
-            />
+            <Input id="pageDescription" value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Ej: Motor de búsqueda" />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="pageUrl">URL</Label>
-            <Input
-              id="pageUrl"
-              type="url"
-              value={url}
-              onChange={(e) => setUrl(e.target.value)}
-              placeholder="https://www.google.com"
-            />
+            <Input id="pageUrl" type="url" value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://www.google.com" />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="pageCategory">Categoría</Label>
@@ -146,12 +128,7 @@ export function AddPageDialog({ open, onOpenChange, editPage }: AddPageDialogPro
           {category === 'custom' && (
             <div className="grid gap-2">
               <Label htmlFor="customCategory">Categoría personalizada</Label>
-              <Input
-                id="customCategory"
-                value={customCategory}
-                onChange={(e) => setCustomCategory(e.target.value)}
-                placeholder="Escribe la categoría"
-              />
+              <Input id="customCategory" value={customCategory} onChange={(e) => setCustomCategory(e.target.value)} placeholder="Escribe la categoría" />
             </div>
           )}
         </div>
