@@ -1,5 +1,5 @@
-import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
+import { getPageById, updatePage, deletePage } from '@/lib/store'
 
 const ADMIN_KEY = '2700'
 
@@ -10,7 +10,7 @@ export async function GET(
 ) {
   try {
     const { id } = await params
-    const page = await db.page.findUnique({ where: { id } })
+    const page = getPageById(id)
     if (!page) {
       return NextResponse.json({ error: 'Página no encontrada' }, { status: 404 })
     }
@@ -27,7 +27,6 @@ export async function PATCH(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // Verify admin key from headers for edit operations
     const adminKey = request.headers.get('x-admin-key')
     if (adminKey !== ADMIN_KEY) {
       return NextResponse.json(
@@ -39,10 +38,10 @@ export async function PATCH(
     const { id } = await params
     const body = await request.json()
 
-    const page = await db.page.update({
-      where: { id },
-      data: body,
-    })
+    const page = updatePage(id, body)
+    if (!page) {
+      return NextResponse.json({ error: 'Página no encontrada' }, { status: 404 })
+    }
 
     return NextResponse.json(page)
   } catch (error) {
@@ -57,7 +56,6 @@ export async function DELETE(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    // Verify delete key from headers
     const deleteKey = request.headers.get('x-delete-key')
     if (deleteKey !== ADMIN_KEY) {
       return NextResponse.json(
@@ -67,7 +65,11 @@ export async function DELETE(
     }
 
     const { id } = await params
-    await db.page.delete({ where: { id } })
+    const success = deletePage(id)
+    if (!success) {
+      return NextResponse.json({ error: 'Página no encontrada' }, { status: 404 })
+    }
+
     return NextResponse.json({ success: true })
   } catch (error) {
     console.error('Error deleting page:', error)
