@@ -22,13 +22,12 @@ export function BackupRestore() {
   const selectedIds = usePageStore((s) => s.selectedIds)
   const restoreFromBackup = usePageStore((s) => s.restoreFromBackup)
 
-  const createBackup = async () => {
+  const createBackup = () => {
     setCreatingBackup(true)
     try {
-      const selectedPages =
-        selectedIds.length > 0
-          ? pages.filter((p) => selectedIds.includes(p.id))
-          : pages
+      const selectedPages = selectedIds.length > 0
+        ? pages.filter((p) => selectedIds.includes(p.id))
+        : pages
 
       if (selectedPages.length === 0) {
         toast.error('No hay páginas para hacer backup')
@@ -36,22 +35,16 @@ export function BackupRestore() {
       }
 
       const backupData: BackupPage[] = selectedPages.map((p) => ({
-        name: p.name,
-        description: p.description,
-        url: p.url,
-        category: p.category,
-        favorite: p.favorite,
+        name: p.name, description: p.description, url: p.url,
+        category: p.category, favorite: p.favorite,
       }))
 
-      const blob = new Blob([JSON.stringify(backupData, null, 2)], {
-        type: 'application/json',
-      })
+      const blob = new Blob([JSON.stringify(backupData, null, 2)], { type: 'application/json' })
       const link = document.createElement('a')
       link.href = URL.createObjectURL(blob)
       link.download = `noteplus_backup_${Date.now()}.json`
       link.click()
       URL.revokeObjectURL(link.href)
-
       toast.success(`Backup creado con ${selectedPages.length} páginas`)
     } catch {
       toast.error('Error al crear backup')
@@ -60,13 +53,13 @@ export function BackupRestore() {
     }
   }
 
-  const handleRestore = async (event: React.ChangeEvent<HTMLInputElement>) => {
+  const handleRestore = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0]
     if (!file) return
 
     setRestoring(true)
     const reader = new FileReader()
-    reader.onload = async (e) => {
+    reader.onload = (e) => {
       try {
         const data = JSON.parse(e.target?.result as string)
         if (!Array.isArray(data)) {
@@ -76,8 +69,7 @@ export function BackupRestore() {
 
         const validPages = data.filter(
           (item: unknown): item is BackupPage =>
-            typeof item === 'object' &&
-            item !== null &&
+            typeof item === 'object' && item !== null &&
             typeof (item as BackupPage).name === 'string' &&
             typeof (item as BackupPage).url === 'string'
         )
@@ -105,23 +97,11 @@ export function BackupRestore() {
         {creatingBackup ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
         Crear Backup
       </Button>
-      <Button
-        onClick={() => fileInputRef.current?.click()}
-        variant="outline"
-        size="sm"
-        className="gap-1.5"
-        disabled={restoring}
-      >
+      <Button onClick={() => fileInputRef.current?.click()} variant="outline" size="sm" className="gap-1.5" disabled={restoring}>
         {restoring ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
         Restaurar Backup
       </Button>
-      <input
-        ref={fileInputRef}
-        type="file"
-        accept=".json"
-        onChange={handleRestore}
-        className="hidden"
-      />
+      <input ref={fileInputRef} type="file" accept=".json" onChange={handleRestore} className="hidden" />
     </>
   )
 }

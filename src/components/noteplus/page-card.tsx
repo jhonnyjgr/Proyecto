@@ -21,9 +21,10 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog'
-import { type PageItem, getCategoryColor } from '@/stores/page-store'
+import { type PageItem, getCategoryColor, ADMIN_KEY } from '@/stores/page-store'
 import { usePageStore } from '@/stores/page-store'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
+import { EditConfirmDialog } from './edit-confirm-dialog'
 import { toast } from 'sonner'
 
 interface PageCardProps {
@@ -35,7 +36,7 @@ interface PageCardProps {
 export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
   const [showDetails, setShowDetails] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
-  const [favoriting, setFavoriting] = useState(false)
+  const [showEditDialog, setShowEditDialog] = useState(false)
   const toggleFavorite = usePageStore((s) => s.toggleFavorite)
   const deletePage = usePageStore((s) => s.deletePage)
   const toggleSelect = usePageStore((s) => s.toggleSelect)
@@ -56,16 +57,13 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
     toast.success('Página eliminada')
   }
 
-  const handleFavorite = async () => {
-    setFavoriting(true)
-    try {
-      toggleFavorite(page.id)
-      toast.success(page.favorite ? 'Eliminado de favoritos' : 'Añadido a favoritos')
-    } catch {
-      toast.error('Error al cambiar favorito')
-    } finally {
-      setFavoriting(false)
-    }
+  const handleEditConfirmed = () => {
+    onEdit(page)
+  }
+
+  const handleFavorite = () => {
+    toggleFavorite(page.id)
+    toast.success(page.favorite ? 'Eliminado de favoritos' : 'Añadido a favoritos')
   }
 
   return (
@@ -80,7 +78,6 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
           isSelected ? 'ring-2 ring-primary/50' : ''
         } ${isDragOverlay ? 'shadow-xl rotate-2' : ''}`}
       >
-        {/* Drag handle */}
         {!isDragOverlay && (
           <div className="cursor-grab active:cursor-grabbing text-muted-foreground/40 hover:text-muted-foreground transition-colors hidden sm:block">
             <GripVertical className="h-4 w-4" />
@@ -98,7 +95,7 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
           alt=""
           className="h-6 w-6 shrink-0 rounded"
           onError={(e) => {
-            ;(e.target as HTMLImageElement).style.display = 'none'
+            (e.target as HTMLImageElement).style.display = 'none'
           }}
         />
 
@@ -124,14 +121,10 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
         </div>
 
         <div className="flex items-center gap-0.5 sm:gap-1 shrink-0">
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleFavorite} disabled={favoriting}>
-            {favoriting ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Star className={`h-4 w-4 ${page.favorite ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground'}`} />
-            )}
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={handleFavorite}>
+            <Star className={`h-4 w-4 ${page.favorite ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground'}`} />
           </Button>
-          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => onEdit(page)}>
+          <Button variant="ghost" size="icon" className="h-7 w-7" onClick={() => setShowEditDialog(true)}>
             <Edit3 className="h-3.5 w-3.5 text-muted-foreground" />
           </Button>
           <Button variant="ghost" size="icon" className="h-7 w-7 hidden sm:flex" onClick={handleCopyLink}>
@@ -143,14 +136,19 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
         </div>
       </motion.div>
 
-      {/* Delete Confirmation Dialog with Key */}
+      <EditConfirmDialog
+        open={showEditDialog}
+        onOpenChange={setShowEditDialog}
+        onConfirm={handleEditConfirmed}
+        pageName={page.name}
+      />
+
       <DeleteConfirmDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
         onConfirm={handleDelete}
       />
 
-      {/* Details Dialog */}
       <Dialog open={showDetails} onOpenChange={setShowDetails}>
         <DialogContent className="sm:max-w-[480px]">
           <DialogHeader>
@@ -160,7 +158,7 @@ export function PageCard({ page, onEdit, isDragOverlay }: PageCardProps) {
                 alt=""
                 className="h-8 w-8 rounded"
                 onError={(e) => {
-                  ;(e.target as HTMLImageElement).style.display = 'none'
+                  (e.target as HTMLImageElement).style.display = 'none'
                 }}
               />
               {page.name}

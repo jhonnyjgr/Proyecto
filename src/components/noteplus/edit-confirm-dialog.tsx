@@ -36,7 +36,6 @@ export function EditConfirmDialog({
       setError('Clave incorrecta. Se requiere la clave de administrador para editar.')
       return
     }
-
     setKey('')
     setError('')
     onConfirm()
@@ -98,25 +97,13 @@ export function EditConfirmDialog({
               className={error ? 'border-destructive' : ''}
               autoFocus
             />
-            {error && (
-              <p className="text-xs text-destructive">{error}</p>
-            )}
+            {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => handleClose(false)}
-          >
-            Cancelar
-          </Button>
-          <Button
-            onClick={handleConfirm}
-            disabled={!key}
-          >
-            Continuar
-          </Button>
+          <Button variant="outline" onClick={() => handleClose(false)}>Cancelar</Button>
+          <Button onClick={handleConfirm} disabled={!key}>Continuar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>

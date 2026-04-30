@@ -3,18 +3,10 @@
 import { useTheme } from 'next-themes'
 import { Moon, Sun } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { useEffect, useRef } from 'react'
 
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme()
-  const mountedRef = useRef(false)
 
-  useEffect(() => {
-    mountedRef.current = true
-  }, [])
-
-  // Always render both icons, but hide the appropriate one with CSS
-  // This avoids the hydration mismatch and setState-in-effect issues
   return (
     <Button
       variant="ghost"

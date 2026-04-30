@@ -10,10 +10,9 @@ export function ExportOptions() {
   const selectedIds = usePageStore((s) => s.selectedIds)
 
   const getSelectedPages = () => {
-    if (selectedIds.length > 0) {
-      return pages.filter((p) => selectedIds.includes(p.id))
-    }
-    return pages
+    return selectedIds.length > 0
+      ? pages.filter((p) => selectedIds.includes(p.id))
+      : pages
   }
 
   const downloadPdf = async () => {
@@ -22,40 +21,29 @@ export function ExportOptions() {
       toast.error('Selecciona al menos una página')
       return
     }
-
     try {
       const { jsPDF } = await import('jspdf')
       const autoTable = (await import('jspdf-autotable')).default
-
       const doc = new jsPDF('landscape')
       const date = new Date().toLocaleDateString('es-ES')
 
       doc.setFont('helvetica', 'bolditalic')
       doc.setFontSize(16)
       doc.setTextColor(40)
-      doc.text('Páginas Web - NotePlus V.2 PRO', 14, 15)
+      doc.text('Paginas Web - NotePlus V.2 PRO', 14, 15)
 
       doc.setFont('helvetica', 'normal')
       doc.setFontSize(12)
       doc.text(`Fecha: ${date}`, 14, 22)
-      doc.text('Página oficial: https://notepluspro.netlify.app/', 14, 28)
+      doc.text('Pagina oficial: https://notepluspro.netlify.app/', 14, 28)
 
       autoTable(doc, {
         startY: 35,
-        head: [['Nombre', 'Descripción', 'URL', 'Categoría']],
+        head: [['Nombre', 'Descripcion', 'URL', 'Categoria']],
         body: selected.map((p) => [p.name, p.description, p.url, p.category || '-']),
         theme: 'striped',
         headStyles: { fillColor: [60, 60, 60], textColor: [255, 255, 255] },
         bodyStyles: { fontSize: 10 },
-        didDrawPage: (data) => {
-          doc.setFontSize(10)
-          doc.setTextColor(150)
-          doc.text(
-            'Web creada por Aprende Con Jhonny, Reservados todos los derechos.',
-            data.settings.margin.left,
-            doc.internal.pageSize.height - 10
-          )
-        },
       })
 
       doc.save(`NotePlus_PRO_${Date.now()}.pdf`)
@@ -73,13 +61,10 @@ export function ExportOptions() {
       return
     }
 
-    const headers = ['Nombre', 'Descripción', 'URL', 'Categoría', 'Favorito', 'Fecha de creación']
+    const headers = ['Nombre', 'Descripcion', 'URL', 'Categoria', 'Favorito', 'Fecha']
     const rows = selected.map((p) => [
-      `"${p.name}"`,
-      `"${p.description}"`,
-      `"${p.url}"`,
-      `"${p.category || ''}"`,
-      p.favorite ? 'Sí' : 'No',
+      `"${p.name}"`, `"${p.description}"`, `"${p.url}"`,
+      `"${p.category || ''}"`, p.favorite ? 'Si' : 'No',
       new Date(p.createdAt).toLocaleDateString('es-ES'),
     ])
 
@@ -90,7 +75,6 @@ export function ExportOptions() {
     link.download = `NotePlus_PRO_${Date.now()}.csv`
     link.click()
     URL.revokeObjectURL(link.href)
-
     toast.success('CSV descargado exitosamente')
   }
 
@@ -101,12 +85,12 @@ export function ExportOptions() {
       return
     }
 
-    let emailBody = 'Listado de Páginas Seleccionadas:\n\n'
+    let emailBody = 'Listado de Paginas Seleccionadas:\n\n'
     selected.forEach((page) => {
-      emailBody += `Nombre: ${page.name}\nDescripción: ${page.description}\nURL: ${page.url}\nCategoría: ${page.category || 'Sin categoría'}\n\n`
+      emailBody += `Nombre: ${page.name}\nDescripcion: ${page.description}\nURL: ${page.url}\nCategoria: ${page.category || 'Sin categoria'}\n\n`
     })
 
-    const subject = encodeURIComponent('Envío de Detalles de Páginas Seleccionadas - NotePlus PRO')
+    const subject = encodeURIComponent('Envio de Detalles de Paginas Seleccionadas - NotePlus PRO')
     const body = encodeURIComponent(emailBody)
     window.location.href = `mailto:?subject=${subject}&body=${body}`
   }
@@ -114,16 +98,13 @@ export function ExportOptions() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-2">
       <Button onClick={downloadPdf} variant="outline" size="sm" className="gap-1.5">
-        <FileDown className="h-4 w-4" />
-        Descargar PDF
+        <FileDown className="h-4 w-4" /> Descargar PDF
       </Button>
       <Button onClick={downloadCsv} variant="outline" size="sm" className="gap-1.5">
-        <FileSpreadsheet className="h-4 w-4" />
-        Exportar CSV
+        <FileSpreadsheet className="h-4 w-4" /> Exportar CSV
       </Button>
       <Button onClick={emailDetails} variant="outline" size="sm" className="gap-1.5">
-        <Mail className="h-4 w-4" />
-        Enviar por Email
+        <Mail className="h-4 w-4" /> Enviar por Email
       </Button>
     </div>
   )

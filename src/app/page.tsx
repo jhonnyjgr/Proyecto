@@ -7,7 +7,6 @@ import {
   LayoutDashboard,
   BookMarked,
   Loader2,
-  RefreshCw,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/noteplus/theme-toggle'
@@ -29,8 +28,7 @@ export default function Home() {
   const searchBarRef = useRef<SearchBarHandle>(null)
 
   const pages = usePageStore((s) => s.pages)
-  const isLoading = usePageStore((s) => s.isLoading)
-  const initializeStore = usePageStore((s) => s.initializeStore)
+  const hydrated = usePageStore((s) => s.hydrated)
   const getFilteredPages = usePageStore((s) => s.getFilteredPages)
   const getFavoritePages = usePageStore((s) => s.getFavoritePages)
   const getSortedPages = usePageStore((s) => s.getSortedPages)
@@ -41,12 +39,9 @@ export default function Home() {
   const toggleAllPagesVisible = usePageStore((s) => s.toggleAllPagesVisible)
   const setActiveCategoryStore = usePageStore((s) => s.setActiveCategory)
 
-  useEffect(() => { setMounted(true) }, [])
-
-  // Initialize store on mount (loads from localStorage or seeds defaults)
   useEffect(() => {
-    initializeStore()
-  }, [initializeStore])
+    setMounted(true)
+  }, [])
 
   const filteredPages = getFilteredPages()
   const favoritePages = getFavoritePages()
@@ -74,7 +69,6 @@ export default function Home() {
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return
-
       if ((e.ctrlKey || e.metaKey) && e.key === 'n') {
         e.preventDefault()
         handleAddNew()
@@ -84,13 +78,12 @@ export default function Home() {
         searchBarRef.current?.focus()
       }
     }
-
     window.addEventListener('keydown', handler)
     return () => window.removeEventListener('keydown', handler)
-  }, [activeCategory])
+  }, [])
 
-  // Loading state while client hydrates
-  if (!mounted) {
+  // Wait for hydration to avoid SSR/client mismatch
+  if (!mounted || !hydrated) {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center bg-background">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -127,16 +120,8 @@ export default function Home() {
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9"
-                onClick={() => initializeStore()}
-                title="Sincronizar datos"
-              >
-                <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
-              </Button>
-              <Button
-                variant="ghost"
-                size="icon"
-                className="h-9 w-9"
                 onClick={() => setShowStats(!showStats)}
+                title="Estadísticas"
               >
                 <LayoutDashboard className="h-4 w-4" />
               </Button>
@@ -146,11 +131,11 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Storage Banner */}
+      {/* Info Banner */}
       <div className="bg-primary/5 border-b">
         <div className="mx-auto max-w-4xl px-4 py-2 text-center">
           <p className="text-xs text-muted-foreground">
-            💾 Los datos se guardan localmente en tu navegador y persisten entre sesiones. Usa Backup para respaldar.
+            💾 Los datos se guardan localmente en tu navegador. Usa Backup para respaldar y compartir entre dispositivos.
           </p>
         </div>
       </div>
@@ -215,52 +200,42 @@ export default function Home() {
 
         <BulkActions />
 
-        {/* Loading state */}
-        {isLoading && pages.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="mt-3 text-sm text-muted-foreground">Cargando páginas...</p>
-          </div>
-        ) : (
-          <>
-            {favoritePages.length > 0 && (
-              <PageList
-                pages={sortedFavorites}
-                onEdit={handleEdit}
-                title="⭐ Tus Favoritos"
-                visible={favoritesVisible}
-                onToggleVisible={toggleFavoritesVisible}
-              />
-            )}
+        {favoritePages.length > 0 && (
+          <PageList
+            pages={sortedFavorites}
+            onEdit={handleEdit}
+            title="⭐ Tus Favoritos"
+            visible={favoritesVisible}
+            onToggleVisible={toggleFavoritesVisible}
+          />
+        )}
 
-            <PageList
-              pages={sortedFiltered}
-              onEdit={handleEdit}
-              title="📄 Todas tus páginas"
-              visible={allPagesVisible}
-              onToggleVisible={toggleAllPagesVisible}
-              showSelectAll
-            />
+        <PageList
+          pages={sortedFiltered}
+          onEdit={handleEdit}
+          title="📄 Todas tus páginas"
+          visible={allPagesVisible}
+          onToggleVisible={toggleAllPagesVisible}
+          showSelectAll
+        />
 
-            {pages.length === 0 && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="flex flex-col items-center justify-center py-16 text-center"
-              >
-                <div className="mb-4 text-6xl">📋</div>
-                <h3 className="text-xl font-semibold">No hay páginas guardadas</h3>
-                <p className="mt-2 text-sm text-muted-foreground max-w-md">
-                  Comienza añadiendo tus páginas web favoritas. Organízalas por categoría,
-                  marca tus favoritas y expórtalas cuando lo necesites.
-                </p>
-                <Button onClick={handleAddNew} className="mt-4 gap-2">
-                  <Plus className="h-4 w-4" />
-                  Añadir tu primera página
-                </Button>
-              </motion.div>
-            )}
-          </>
+        {pages.length === 0 && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="flex flex-col items-center justify-center py-16 text-center"
+          >
+            <div className="mb-4 text-6xl">📋</div>
+            <h3 className="text-xl font-semibold">No hay páginas guardadas</h3>
+            <p className="mt-2 text-sm text-muted-foreground max-w-md">
+              Comienza añadiendo tus páginas web favoritas. Organízalas por categoría,
+              marca tus favoritas y expórtalas cuando lo necesites.
+            </p>
+            <Button onClick={handleAddNew} className="mt-4 gap-2">
+              <Plus className="h-4 w-4" />
+              Añadir tu primera página
+            </Button>
+          </motion.div>
         )}
 
         <div className="flex flex-col gap-4 rounded-xl border bg-card/50 p-4 backdrop-blur-sm">

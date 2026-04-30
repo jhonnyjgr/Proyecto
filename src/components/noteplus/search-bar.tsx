@@ -15,18 +15,9 @@ interface SearchBarProps {
 }
 
 const SEARCH_MESSAGES = [
-  'Buscando',
-  'Buscando.',
-  'Buscando..',
-  'Buscando...',
-  'Analizando contenido',
-  'Analizando contenido.',
-  'Analizando contenido..',
-  'Analizando contenido...',
-  'Procesando resultados',
-  'Procesando resultados.',
-  'Procesando resultados..',
-  'Procesando resultados...',
+  'Buscando', 'Buscando.', 'Buscando..', 'Buscando...',
+  'Analizando contenido', 'Analizando contenido.', 'Analizando contenido..', 'Analizando contenido...',
+  'Procesando resultados', 'Procesando resultados.', 'Procesando resultados..', 'Procesando resultados...',
 ]
 
 export function SearchBar({ ref }: SearchBarProps) {
@@ -41,19 +32,15 @@ export function SearchBar({ ref }: SearchBarProps) {
     focus: () => inputRef.current?.focus(),
   }))
 
-  // Clean up animation on unmount
   useEffect(() => {
     return () => {
-      if (animFrameRef.current) {
-        clearTimeout(animFrameRef.current)
-      }
+      if (animFrameRef.current) clearTimeout(animFrameRef.current)
     }
   }, [])
 
   const handleAiSearch = useCallback(() => {
     const query = searchQuery.trim()
     if (!query) {
-      // If no query, just focus the input
       inputRef.current?.focus()
       return
     }
@@ -61,25 +48,18 @@ export function SearchBar({ ref }: SearchBarProps) {
     setIsSearching(true)
     setSearchMessage('Buscando')
 
-    // Animate the searching messages
     let idx = 0
     const animateMessages = () => {
       idx = (idx + 1) % SEARCH_MESSAGES.length
       setSearchMessage(SEARCH_MESSAGES[idx])
       animFrameRef.current = setTimeout(animateMessages, 350)
     }
-
     animFrameRef.current = setTimeout(animateMessages, 350)
 
-    // After 2 seconds, stop the animation and show results
     setTimeout(() => {
-      if (animFrameRef.current) {
-        clearTimeout(animFrameRef.current)
-      }
+      if (animFrameRef.current) clearTimeout(animFrameRef.current)
       setSearchMessage(`Se encontraron resultados para "${query}"`)
-      setTimeout(() => {
-        setIsSearching(false)
-      }, 1200)
+      setTimeout(() => setIsSearching(false), 1200)
     }, 2000)
   }, [searchQuery])
 
@@ -95,9 +75,7 @@ export function SearchBar({ ref }: SearchBarProps) {
           ref={inputRef}
           value={isSearching ? searchMessage : searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter') handleAiSearch()
-          }}
+          onKeyDown={(e) => { if (e.key === 'Enter') handleAiSearch() }}
           placeholder="Buscar páginas por nombre, descripción o URL..."
           className="border-0 bg-transparent text-white placeholder:text-white/60 focus-visible:ring-0 focus-visible:ring-offset-0"
           readOnly={isSearching}

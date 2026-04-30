@@ -2,6 +2,8 @@ import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { DEFAULT_PAGES } from '@/lib/default-pages'
 
+// ========== TYPES ==========
+
 export interface PageItem {
   id: string
   name: string
@@ -18,6 +20,7 @@ export type SortOption = 'name' | 'date' | 'category'
 export type SortDirection = 'asc' | 'desc'
 
 interface PageStore {
+  // Data
   pages: PageItem[]
   searchQuery: string
   selectedIds: string[]
@@ -26,23 +29,19 @@ interface PageStore {
   favoritesVisible: boolean
   allPagesVisible: boolean
   activeCategory: string | null
-  isLoading: boolean
-  initialized: boolean
+  hydrated: boolean
 
-  // Init
-  initializeStore: () => void
-
-  // Core actions (all client-side)
+  // Core CRUD
   addPage: (page: Omit<PageItem, 'id' | 'favorite' | 'createdAt' | 'updatedAt' | 'order'>) => void
   editPage: (id: string, updates: Partial<Omit<PageItem, 'id' | 'createdAt' | 'updatedAt'>>) => boolean
-  deletePage: (id: string) => boolean
+  deletePage: (id: string) => void
   deleteMultiple: (ids: string[]) => void
   toggleFavorite: (id: string) => void
   restoreFromBackup: (backupPages: { name: string; description: string; url: string; category?: string; favorite?: boolean }[]) => number
   reorderPages: (fromIndex: number, toIndex: number) => void
   resetToDefaults: () => void
 
-  // UI actions (local only)
+  // UI actions
   toggleSelect: (id: string) => void
   selectAll: () => void
   deselectAll: () => void
@@ -60,10 +59,32 @@ interface PageStore {
   getCategories: () => string[]
 }
 
-const ADMIN_KEY = '2700'
+// ========== CONSTANTS ==========
+
+export const ADMIN_KEY = '2700'
+
+export const CATEGORY_COLORS = [
+  '#ef4444', '#f97316', '#f59e0b', '#84cc16', '#22c55e',
+  '#14b8a6', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef',
+  '#ec4899', '#6366f1'
+]
+
+export function getCategoryColor(category: string): string {
+  if (!category) return '#6b7280'
+  let hash = 0
+  for (let i = 0; i < category.length; i++) {
+    hash = category.charCodeAt(i) + ((hash << 5) - hash)
+  }
+  return CATEGORY_COLORS[Math.abs(hash) % CATEGORY_COLORS.length]
+}
+
+// ========== HELPERS ==========
 
 function generateId(): string {
-  return crypto.randomUUID ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
+  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
+    return crypto.randomUUID()
+  }
+  return `${Date.now()}-${Math.random().toString(36).slice(2, 11)}`
 }
 
 function createDefaultPages(): PageItem[] {
@@ -81,22 +102,7 @@ function createDefaultPages(): PageItem[] {
   }))
 }
 
-export const CATEGORY_COLORS = [
-  '#ef4444', '#f97316', '#f59e0b', '#84cc16', '#22c55e',
-  '#14b8a6', '#06b6d4', '#3b82f6', '#8b5cf6', '#d946ef',
-  '#ec4899', '#6366f1'
-]
-
-export function getCategoryColor(category: string): string {
-  if (!category) return '#6b7280'
-  let hash = 0
-  for (let i = 0; i < category.length; i++) {
-    hash = category.charCodeAt(i) + ((hash << 5) - hash)
-  }
-  return CATEGORY_COLORS[Math.abs(hash) % CATEGORY_COLORS.length]
-}
-
-export { ADMIN_KEY }
+// ========== STORE ==========
 
 export const usePageStore = create<PageStore>()(
   persist(
@@ -109,28 +115,14 @@ export const usePageStore = create<PageStore>()(
       favoritesVisible: true,
       allPagesVisible: true,
       activeCategory: null,
-      isLoading: true,
-      initialized: false,
+      hydrated: false,
 
-      initializeStore: () => {
-        const { pages, initialized } = get()
-        if (!initialized || pages.length === 0) {
-          set({
-            pages: createDefaultPages(),
-            isLoading: false,
-            initialized: true,
-          })
-        } else {
-          set({ isLoading: false, initialized: true })
-        }
-      },
-
-      // ========== CLIENT-SIDE CRUD ==========
+      // ========== CRUD ==========
 
       addPage: (pageData) => {
-        const store = get().pages
+        const pages = get().pages
         const now = new Date().toISOString()
-        const maxOrder = store.length > 0 ? Math.max(...store.map((p) => p.order)) : -1
+        const maxOrder = pages.length > 0 ? Math.max(...pages.map((p) => p.order)) : -1
         const newPage: PageItem = {
           id: generateId(),
           name: pageData.name,
@@ -142,34 +134,29 @@ export const usePageStore = create<PageStore>()(
           createdAt: now,
           updatedAt: now,
         }
-        set({ pages: [...store, newPage] })
+        set({ pages: [...pages, newPage] })
       },
 
       editPage: (id, updates) => {
-        const store = get().pages
-        const index = store.findIndex((p) => p.id === id)
+        const pages = get().pages
+        const index = pages.findIndex((p) => p.id === id)
         if (index === -1) return false
-
         const updated = {
-          ...store[index],
+          ...pages[index],
           ...updates,
           updatedAt: new Date().toISOString(),
         }
-        const newPages = [...store]
+        const newPages = [...pages]
         newPages[index] = updated
         set({ pages: newPages })
         return true
       },
 
       deletePage: (id) => {
-        const store = get().pages
-        const exists = store.some((p) => p.id === id)
-        if (!exists) return false
         set({
-          pages: store.filter((p) => p.id !== id),
+          pages: get().pages.filter((p) => p.id !== id),
           selectedIds: get().selectedIds.filter((sid) => sid !== id),
         })
-        return true
       },
 
       deleteMultiple: (ids) => {
@@ -183,18 +170,20 @@ export const usePageStore = create<PageStore>()(
       toggleFavorite: (id) => {
         set({
           pages: get().pages.map((p) =>
-            p.id === id ? { ...p, favorite: !p.favorite, updatedAt: new Date().toISOString() } : p
+            p.id === id
+              ? { ...p, favorite: !p.favorite, updatedAt: new Date().toISOString() }
+              : p
           ),
         })
       },
 
       restoreFromBackup: (backupPages) => {
-        const store = get().pages
-        const existingUrls = new Set(store.map((p) => p.url))
-        let orderCounter = store.length > 0 ? Math.max(...store.map((p) => p.order)) + 1 : 0
+        const pages = get().pages
+        const existingUrls = new Set(pages.map((p) => p.url))
+        let orderCounter = pages.length > 0 ? Math.max(...pages.map((p) => p.order)) + 1 : 0
         let restored = 0
         const now = new Date().toISOString()
-        const newPages = [...store]
+        const newPages = [...pages]
 
         for (const bp of backupPages) {
           if (!existingUrls.has(bp.url)) {
@@ -221,31 +210,26 @@ export const usePageStore = create<PageStore>()(
         const pages = [...get().pages]
         const [moved] = pages.splice(fromIndex, 1)
         pages.splice(toIndex, 0, moved)
-        const reordered = pages.map((p, i) => ({ ...p, order: i }))
-        set({ pages: reordered })
+        set({ pages: pages.map((p, i) => ({ ...p, order: i })) })
       },
 
       resetToDefaults: () => {
-        set({
-          pages: createDefaultPages(),
-          selectedIds: [],
-        })
+        set({ pages: createDefaultPages(), selectedIds: [] })
       },
 
-      // ========== LOCAL UI ACTIONS ==========
+      // ========== UI ACTIONS ==========
 
       toggleSelect: (id) => {
         const selected = get().selectedIds
-        if (selected.includes(id)) {
-          set({ selectedIds: selected.filter((sid) => sid !== id) })
-        } else {
-          set({ selectedIds: [...selected, id] })
-        }
+        set({
+          selectedIds: selected.includes(id)
+            ? selected.filter((sid) => sid !== id)
+            : [...selected, id],
+        })
       },
 
       selectAll: () => {
-        const filtered = get().getFilteredPages()
-        set({ selectedIds: filtered.map((p) => p.id) })
+        set({ selectedIds: get().getFilteredPages().map((p) => p.id) })
       },
 
       deselectAll: () => {
@@ -259,11 +243,11 @@ export const usePageStore = create<PageStore>()(
       toggleAllPagesVisible: () => set({ allPagesVisible: !get().allPagesVisible }),
       setActiveCategory: (category) => set({ activeCategory: category }),
 
-      // ========== COMPUTED HELPERS ==========
+      // ========== COMPUTED ==========
 
       getFilteredPages: () => {
         const { pages, searchQuery, activeCategory } = get()
-        let filtered = pages
+        let filtered = [...pages]
         if (activeCategory) {
           filtered = filtered.filter((p) => p.category === activeCategory)
         }
@@ -286,7 +270,7 @@ export const usePageStore = create<PageStore>()(
 
       getSortedPages: (pagesToSort) => {
         const { sortBy, sortDirection } = get()
-        const sorted = [...pagesToSort].sort((a, b) => {
+        return [...pagesToSort].sort((a, b) => {
           let cmp = 0
           switch (sortBy) {
             case 'name':
@@ -301,20 +285,26 @@ export const usePageStore = create<PageStore>()(
           }
           return sortDirection === 'desc' ? -cmp : cmp
         })
-        return sorted
       },
 
       getCategories: () => {
-        const categories = new Set(get().pages.map((p) => p.category).filter(Boolean))
-        return Array.from(categories).sort()
+        return Array.from(new Set(get().pages.map((p) => p.category).filter(Boolean))).sort()
       },
     }),
     {
       name: 'noteplus-pro-storage',
       partialize: (state) => ({
         pages: state.pages,
-        initialized: state.initialized,
       }),
+      onRehydrateStorage: () => (state) => {
+        if (state) {
+          // Mark as hydrated and seed defaults if empty
+          if (!state.pages || state.pages.length === 0) {
+            state.pages = createDefaultPages()
+          }
+          state.hydrated = true
+        }
+      },
     }
   )
 )

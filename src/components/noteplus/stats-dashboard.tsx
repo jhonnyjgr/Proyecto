@@ -1,7 +1,8 @@
 'use client'
 
 import { usePageStore, getCategoryColor } from '@/stores/page-store'
-import { Bookmark, Star, Tag, Clock, Database } from 'lucide-react'
+import { Bookmark, Star, Tag, Clock, Database, RotateCcw } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { useMemo } from 'react'
 
 export function StatsDashboard() {
@@ -36,20 +37,21 @@ export function StatsDashboard() {
 
   return (
     <div className="space-y-4">
-      {/* Storage notice */}
-      <div className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2">
-        <Database className="h-4 w-4 text-primary shrink-0" />
-        <p className="text-xs text-muted-foreground">
-          Los datos están almacenados localmente en tu navegador. Usa Backup para respaldar.
-        </p>
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2">
+          <Database className="h-4 w-4 text-primary shrink-0" />
+          <p className="text-xs text-muted-foreground">
+            Los datos están almacenados localmente en tu navegador. Usa Backup para respaldar.
+          </p>
+        </div>
+        <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={resetToDefaults}>
+          <RotateCcw className="h-3.5 w-3.5" /> Restaurar por defecto
+        </Button>
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {statCards.map((stat) => (
-          <div
-            key={stat.label}
-            className="flex flex-col items-center rounded-xl border bg-card/50 p-4 backdrop-blur-sm"
-          >
+          <div key={stat.label} className="flex flex-col items-center rounded-xl border bg-card/50 p-4 backdrop-blur-sm">
             <stat.icon className={`h-5 w-5 ${stat.color}`} />
             <span className="mt-1 text-2xl font-bold">{stat.value}</span>
             <span className="text-xs text-muted-foreground">{stat.label}</span>

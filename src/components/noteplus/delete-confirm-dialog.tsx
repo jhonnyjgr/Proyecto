@@ -40,7 +40,6 @@ export function DeleteConfirmDialog({
       setError('Clave incorrecta. Se requiere la clave de administrador para eliminar.')
       return
     }
-
     setKey('')
     setError('')
     onConfirm()
@@ -108,24 +107,13 @@ export function DeleteConfirmDialog({
               }}
               className={error ? 'border-destructive' : ''}
             />
-            {error && (
-              <p className="text-xs text-destructive">{error}</p>
-            )}
+            {error && <p className="text-xs text-destructive">{error}</p>}
           </div>
         </div>
 
         <DialogFooter>
-          <Button
-            variant="outline"
-            onClick={() => handleClose(false)}
-          >
-            Cancelar
-          </Button>
-          <Button
-            variant="destructive"
-            onClick={handleConfirm}
-            disabled={!key}
-          >
+          <Button variant="outline" onClick={() => handleClose(false)}>Cancelar</Button>
+          <Button variant="destructive" onClick={handleConfirm} disabled={!key}>
             Eliminar
           </Button>
         </DialogFooter>

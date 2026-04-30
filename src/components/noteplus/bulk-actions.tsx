@@ -59,7 +59,6 @@ export function BulkActions() {
       <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={deselectAll}>
         <X className="h-3.5 w-3.5" /> Deseleccionar
       </Button>
-
       <DeleteConfirmDialog
         open={showDeleteDialog}
         onOpenChange={setShowDeleteDialog}
