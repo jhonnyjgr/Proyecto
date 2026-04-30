@@ -90,7 +90,7 @@ export async function PUT(request: Request) {
       })
       let orderCounter = (maxOrderPage?.order ?? -1) + 1
 
-      const newPages = []
+      const newPages: Awaited<ReturnType<typeof db.page.create>>[] = []
       for (const bp of body.pages) {
         if (!urlSet.has(bp.url)) {
           const page = await db.page.create({

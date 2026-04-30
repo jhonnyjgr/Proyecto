@@ -4,10 +4,14 @@ import { Search, Sparkles, Loader2 } from 'lucide-react'
 import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { usePageStore } from '@/stores/page-store'
-import { useRef, forwardRef, useImperativeHandle, useState, useCallback, useEffect } from 'react'
+import { useRef, useImperativeHandle, useState, useCallback, useEffect } from 'react'
 
 export interface SearchBarHandle {
   focus: () => void
+}
+
+interface SearchBarProps {
+  ref?: React.Ref<SearchBarHandle>
 }
 
 const SEARCH_MESSAGES = [
@@ -25,13 +29,13 @@ const SEARCH_MESSAGES = [
   'Procesando resultados...',
 ]
 
-export const SearchBar = forwardRef<SearchBarHandle>(function SearchBar(_, ref) {
+export function SearchBar({ ref }: SearchBarProps) {
   const inputRef = useRef<HTMLInputElement>(null)
   const searchQuery = usePageStore((s) => s.searchQuery)
   const setSearchQuery = usePageStore((s) => s.setSearchQuery)
   const [isSearching, setIsSearching] = useState(false)
   const [searchMessage, setSearchMessage] = useState('')
-  const animFrameRef = useRef<ReturnType<typeof setTimeout>>()
+  const animFrameRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   useImperativeHandle(ref, () => ({
     focus: () => inputRef.current?.focus(),
@@ -116,4 +120,4 @@ export const SearchBar = forwardRef<SearchBarHandle>(function SearchBar(_, ref) 
       </div>
     </div>
   )
-})
+}

@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import {
   Dialog,
   DialogContent,
@@ -40,37 +40,35 @@ export function AddPageDialog({ open, onOpenChange, editPage }: AddPageDialogPro
   const [url, setUrl] = useState('')
   const [category, setCategory] = useState('')
   const [customCategory, setCustomCategory] = useState('')
-  const [initialized, setInitialized] = useState(false)
   const [saving, setSaving] = useState(false)
   const addPage = usePageStore((s) => s.addPage)
   const editPageStore = usePageStore((s) => s.editPage)
+  const prevOpenRef = useRef(false)
 
-  // Reset form when dialog opens or editPage changes
-  if (open && !initialized) {
-    if (editPage) {
-      setName(editPage.name)
-      setDescription(editPage.description)
-      setUrl(editPage.url)
-      if (PRESET_CATEGORIES.includes(editPage.category)) {
-        setCategory(editPage.category)
-        setCustomCategory('')
+  // Reset/populate form when dialog opens
+  useEffect(() => {
+    if (open && !prevOpenRef.current) {
+      if (editPage) {
+        setName(editPage.name)
+        setDescription(editPage.description)
+        setUrl(editPage.url)
+        if (PRESET_CATEGORIES.includes(editPage.category)) {
+          setCategory(editPage.category)
+          setCustomCategory('')
+        } else {
+          setCategory('custom')
+          setCustomCategory(editPage.category)
+        }
       } else {
-        setCategory('custom')
-        setCustomCategory(editPage.category)
+        setName('')
+        setDescription('')
+        setUrl('')
+        setCategory('')
+        setCustomCategory('')
       }
-    } else {
-      setName('')
-      setDescription('')
-      setUrl('')
-      setCategory('')
-      setCustomCategory('')
     }
-    setInitialized(true)
-  }
-
-  if (!open && initialized) {
-    setInitialized(false)
-  }
+    prevOpenRef.current = open
+  }, [open, editPage])
 
   const handleSubmit = async () => {
     if (!name.trim() || !description.trim() || !url.trim()) return
@@ -96,7 +94,6 @@ export function AddPageDialog({ open, onOpenChange, editPage }: AddPageDialogPro
         })
         toast.success('Página añadida')
       }
-      setInitialized(false)
       onOpenChange(false)
     } catch {
       toast.error('Error al guardar la página')

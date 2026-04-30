@@ -73,9 +73,10 @@ export default function Home() {
     setAddDialogOpen(true)
   }
 
-  const handleCategoryClick = (category: string) => {
-    setActiveCategory(activeCategory === category ? null : category)
-    setActiveCategoryStore(activeCategory === category ? null : category)
+  const handleCategoryClick = (category: string | null) => {
+    const newCategory = activeCategory === category ? null : category
+    setActiveCategory(newCategory)
+    setActiveCategoryStore(newCategory)
   }
 
   // Keyboard shortcuts
@@ -179,7 +180,7 @@ export default function Home() {
         {categories.length > 0 && (
           <div className="flex flex-wrap gap-2">
             <button
-              onClick={() => handleCategoryClick('')}
+              onClick={() => handleCategoryClick(null)}
               className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
                 activeCategory === null
                   ? 'bg-primary text-primary-foreground'

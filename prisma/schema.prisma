@@ -10,8 +10,6 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-seedCommand = "bun prisma/seed.ts"
-
 model Page {
   id          String   @id @default(cuid())
   name        String
