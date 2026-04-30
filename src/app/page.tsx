@@ -30,7 +30,7 @@ export default function Home() {
 
   const pages = usePageStore((s) => s.pages)
   const isLoading = usePageStore((s) => s.isLoading)
-  const fetchPages = usePageStore((s) => s.fetchPages)
+  const initializeStore = usePageStore((s) => s.initializeStore)
   const getFilteredPages = usePageStore((s) => s.getFilteredPages)
   const getFavoritePages = usePageStore((s) => s.getFavoritePages)
   const getSortedPages = usePageStore((s) => s.getSortedPages)
@@ -41,21 +41,12 @@ export default function Home() {
   const toggleAllPagesVisible = usePageStore((s) => s.toggleAllPagesVisible)
   const setActiveCategoryStore = usePageStore((s) => s.setActiveCategory)
 
-  // eslint-disable-next-line react-hooks/set-state-in-effect
   useEffect(() => { setMounted(true) }, [])
 
-  // Fetch pages from server on mount
+  // Initialize store on mount (loads from localStorage or seeds defaults)
   useEffect(() => {
-    fetchPages()
-  }, [fetchPages])
-
-  // Auto-refresh data every 30 seconds to stay in sync
-  useEffect(() => {
-    const interval = setInterval(() => {
-      fetchPages()
-    }, 30000)
-    return () => clearInterval(interval)
-  }, [fetchPages])
+    initializeStore()
+  }, [initializeStore])
 
   const filteredPages = getFilteredPages()
   const favoritePages = getFavoritePages()
@@ -136,7 +127,7 @@ export default function Home() {
                 variant="ghost"
                 size="icon"
                 className="h-9 w-9"
-                onClick={() => fetchPages()}
+                onClick={() => initializeStore()}
                 title="Sincronizar datos"
               >
                 <RefreshCw className={`h-4 w-4 ${isLoading ? 'animate-spin' : ''}`} />
@@ -155,11 +146,11 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Online Storage Banner */}
+      {/* Storage Banner */}
       <div className="bg-primary/5 border-b">
         <div className="mx-auto max-w-4xl px-4 py-2 text-center">
           <p className="text-xs text-muted-foreground">
-            💾 Los datos se guardan en el servidor y son visibles para todos los visitantes. Nunca se pierden.
+            💾 Los datos se guardan localmente en tu navegador y persisten entre sesiones. Usa Backup para respaldar.
           </p>
         </div>
       </div>
@@ -228,7 +219,7 @@ export default function Home() {
         {isLoading && pages.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center">
             <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            <p className="mt-3 text-sm text-muted-foreground">Cargando páginas del servidor...</p>
+            <p className="mt-3 text-sm text-muted-foreground">Cargando páginas...</p>
           </div>
         ) : (
           <>
@@ -293,7 +284,7 @@ export default function Home() {
             WEB Creada Por: Lic. Jhonny De La Rosa 2024 Reservados todos los derechos.
           </p>
           <p className="text-center text-[10px] text-muted-foreground/60 mt-1">
-            NotePlus V.2 PRO — Datos almacenados en servidor con respaldo persistente.
+            NotePlus V.2 PRO — Datos almacenados localmente con respaldo persistente.
           </p>
         </div>
       </footer>

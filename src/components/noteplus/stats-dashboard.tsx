@@ -6,6 +6,7 @@ import { useMemo } from 'react'
 
 export function StatsDashboard() {
   const pages = usePageStore((s) => s.pages)
+  const resetToDefaults = usePageStore((s) => s.resetToDefaults)
 
   const stats = useMemo(() => {
     const oneWeekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000
@@ -35,11 +36,11 @@ export function StatsDashboard() {
 
   return (
     <div className="space-y-4">
-      {/* Server storage notice */}
+      {/* Storage notice */}
       <div className="flex items-center gap-2 rounded-lg bg-primary/5 px-3 py-2">
         <Database className="h-4 w-4 text-primary shrink-0" />
         <p className="text-xs text-muted-foreground">
-          Los datos están almacenados en el servidor y persisten para todos los visitantes.
+          Los datos están almacenados localmente en tu navegador. Usa Backup para respaldar.
         </p>
       </div>
 

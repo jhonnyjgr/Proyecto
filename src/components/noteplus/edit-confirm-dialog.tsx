@@ -12,9 +12,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ShieldCheck, Loader2, KeyRound } from 'lucide-react'
-
-const EDIT_KEY = '2700'
+import { ShieldCheck, KeyRound } from 'lucide-react'
+import { ADMIN_KEY } from '@/stores/page-store'
 
 interface EditConfirmDialogProps {
   open: boolean
@@ -31,25 +30,17 @@ export function EditConfirmDialog({
 }: EditConfirmDialogProps) {
   const [key, setKey] = useState('')
   const [error, setError] = useState('')
-  const [loading, setLoading] = useState(false)
 
-  const handleConfirm = async () => {
-    if (key !== EDIT_KEY) {
+  const handleConfirm = () => {
+    if (key !== ADMIN_KEY) {
       setError('Clave incorrecta. Se requiere la clave de administrador para editar.')
       return
     }
 
-    setLoading(true)
-    try {
-      await onConfirm()
-      setKey('')
-      setError('')
-      onOpenChange(false)
-    } catch {
-      setError('Error al verificar. Intenta de nuevo.')
-    } finally {
-      setLoading(false)
-    }
+    setKey('')
+    setError('')
+    onConfirm()
+    onOpenChange(false)
   }
 
   const handleClose = (isOpen: boolean) => {
@@ -117,22 +108,14 @@ export function EditConfirmDialog({
           <Button
             variant="outline"
             onClick={() => handleClose(false)}
-            disabled={loading}
           >
             Cancelar
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={!key || loading}
+            disabled={!key}
           >
-            {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin mr-1" />
-                Verificando...
-              </>
-            ) : (
-              'Continuar'
-            )}
+            Continuar
           </Button>
         </DialogFooter>
       </DialogContent>

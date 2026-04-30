@@ -87,8 +87,8 @@ export function BackupRestore() {
           return
         }
 
-        await restoreFromBackup(validPages)
-        toast.success(`${validPages.length} páginas restauradas del backup`)
+        const restored = restoreFromBackup(validPages)
+        toast.success(`${restored} páginas restauradas del backup`)
       } catch {
         toast.error('Error al leer el archivo de backup')
       } finally {

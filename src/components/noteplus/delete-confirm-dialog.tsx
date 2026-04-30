@@ -12,9 +12,8 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { ShieldAlert, Loader2, KeyRound } from 'lucide-react'
-
-const DELETE_KEY = '2700'
+import { ShieldAlert, KeyRound } from 'lucide-react'
+import { ADMIN_KEY } from '@/stores/page-store'
 
 interface DeleteConfirmDialogProps {
   open: boolean
@@ -35,25 +34,17 @@ export function DeleteConfirmDialog({
 }: DeleteConfirmDialogProps) {
   const [key, setKey] = useState('')
   const [error, setError] = useState('')
-  const [deleting, setDeleting] = useState(false)
 
-  const handleConfirm = async () => {
-    if (key !== DELETE_KEY) {
+  const handleConfirm = () => {
+    if (key !== ADMIN_KEY) {
       setError('Clave incorrecta. Se requiere la clave de administrador para eliminar.')
       return
     }
 
-    setDeleting(true)
-    try {
-      await onConfirm()
-      setKey('')
-      setError('')
-      onOpenChange(false)
-    } catch {
-      setError('Error al eliminar. Intenta de nuevo.')
-    } finally {
-      setDeleting(false)
-    }
+    setKey('')
+    setError('')
+    onConfirm()
+    onOpenChange(false)
   }
 
   const handleClose = (isOpen: boolean) => {
@@ -69,8 +60,8 @@ export function DeleteConfirmDialog({
     : '¿Eliminar esta página?'
 
   const defaultDescription = itemCount > 1
-    ? `Esta acción eliminará ${itemCount} páginas permanentemente del servidor. Se requiere la clave de administrador para confirmar.`
-    : 'Esta acción eliminará la página permanentemente del servidor. Se requiere la clave de administrador para confirmar.'
+    ? `Esta acción eliminará ${itemCount} páginas permanentemente. Se requiere la clave de administrador para confirmar.`
+    : 'Esta acción eliminará la página permanentemente. Se requiere la clave de administrador para confirmar.'
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
@@ -127,23 +118,15 @@ export function DeleteConfirmDialog({
           <Button
             variant="outline"
             onClick={() => handleClose(false)}
-            disabled={deleting}
           >
             Cancelar
           </Button>
           <Button
             variant="destructive"
             onClick={handleConfirm}
-            disabled={!key || deleting}
+            disabled={!key}
           >
-            {deleting ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin mr-1" />
-                Eliminando...
-              </>
-            ) : (
-              'Eliminar'
-            )}
+            Eliminar
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { Trash2, Star, StarOff, X, Loader2 } from 'lucide-react'
+import { Trash2, Star, StarOff, X } from 'lucide-react'
 import { usePageStore } from '@/stores/page-store'
 import { DeleteConfirmDialog } from './delete-confirm-dialog'
 import { toast } from 'sonner'
@@ -13,7 +13,6 @@ export function BulkActions() {
   const deleteMultiple = usePageStore((s) => s.deleteMultiple)
   const toggleFavorite = usePageStore((s) => s.toggleFavorite)
   const deselectAll = usePageStore((s) => s.deselectAll)
-  const [loading, setLoading] = useState(false)
   const [showDeleteDialog, setShowDeleteDialog] = useState(false)
 
   if (selectedIds.length === 0) return null
@@ -22,33 +21,19 @@ export function BulkActions() {
   const selectedPages = pages.filter((p) => selectedSet.has(p.id))
   const allFavorites = selectedPages.every((p) => p.favorite)
 
-  const handleBulkDelete = async () => {
-    setLoading(true)
-    try {
-      await deleteMultiple(selectedIds)
-      toast.success(`${selectedIds.length} páginas eliminadas`)
-    } catch {
-      toast.error('Error al eliminar páginas')
-    } finally {
-      setLoading(false)
-    }
+  const handleBulkDelete = () => {
+    deleteMultiple(selectedIds)
+    toast.success(`${selectedIds.length} páginas eliminadas`)
   }
 
-  const handleBulkFavorite = async () => {
-    setLoading(true)
-    try {
-      const shouldFavorite = !allFavorites
-      for (const page of selectedPages) {
-        if (page.favorite !== shouldFavorite) {
-          await toggleFavorite(page.id)
-        }
+  const handleBulkFavorite = () => {
+    const shouldFavorite = !allFavorites
+    for (const page of selectedPages) {
+      if (page.favorite !== shouldFavorite) {
+        toggleFavorite(page.id)
       }
-      toast.success(shouldFavorite ? 'Páginas añadidas a favoritos' : 'Páginas eliminadas de favoritos')
-    } catch {
-      toast.error('Error al cambiar favoritos')
-    } finally {
-      setLoading(false)
     }
+    toast.success(shouldFavorite ? 'Páginas añadidas a favoritos' : 'Páginas eliminadas de favoritos')
   }
 
   return (
@@ -56,8 +41,8 @@ export function BulkActions() {
       <span className="text-xs font-medium text-muted-foreground px-2">
         {selectedIds.length} seleccionada(s)
       </span>
-      <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={handleBulkFavorite} disabled={loading}>
-        {loading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : allFavorites ? (
+      <Button variant="ghost" size="sm" className="h-7 gap-1 text-xs" onClick={handleBulkFavorite}>
+        {allFavorites ? (
           <><StarOff className="h-3.5 w-3.5" /> Quitar favorito</>
         ) : (
           <><Star className="h-3.5 w-3.5" /> Añadir favorito</>
@@ -67,7 +52,6 @@ export function BulkActions() {
         variant="ghost"
         size="sm"
         className="h-7 gap-1 text-xs text-destructive hover:text-destructive"
-        disabled={loading}
         onClick={() => setShowDeleteDialog(true)}
       >
         <Trash2 className="h-3.5 w-3.5" /> Eliminar

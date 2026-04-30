@@ -17,9 +17,6 @@ const geistMono = Geist_Mono({
 export const metadata: Metadata = {
   title: "NotePlus V.2 PRO",
   description: "Organiza y guarda fácilmente tus páginas web favoritas en un solo lugar.",
-  icons: {
-    icon: "https://www.google.com/s2/favicons?domain=notepluspro.netlify.app&sz=32",
-  },
 };
 
 export default function RootLayout({
@@ -29,6 +26,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" suppressHydrationWarning>
+      <head>
+        <link rel="icon" href="https://www.google.com/s2/favicons?domain=notepluspro.netlify.app&sz=32" />
+      </head>
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased bg-background text-foreground`}
       >
