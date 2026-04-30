@@ -1,11 +1,32 @@
 import { db } from '@/lib/db'
 import { NextResponse } from 'next/server'
+import { DEFAULT_PAGES } from '@/lib/default-pages'
 
 const DELETE_KEY = '2700'
 
-// GET /api/pages - Obtener todas las páginas
+// Auto-seed flag to avoid repeated checks
+let hasCheckedSeed = false
+
+async function ensureDefaultPages() {
+  if (hasCheckedSeed) return
+
+  const count = await db.page.count()
+  if (count === 0) {
+    console.log('🌱 Database is empty. Seeding default pages...')
+    for (const page of DEFAULT_PAGES) {
+      await db.page.create({ data: page })
+    }
+    console.log(`✅ Seeded ${DEFAULT_PAGES.length} default pages.`)
+  }
+
+  hasCheckedSeed = true
+}
+
+// GET /api/pages - Obtener todas las páginas (auto-seed if empty)
 export async function GET() {
   try {
+    await ensureDefaultPages()
+
     const pages = await db.page.findMany({
       orderBy: { order: 'asc' },
     })

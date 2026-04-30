@@ -82,3 +82,24 @@ Stage Summary:
 - Category badge now wraps below the name on mobile instead of overlapping
 - Mobile layout cleaned up with hidden elements that aren't essential on small screens
 - Lint clean, app compiling and serving correctly
+
+---
+Task ID: 6
+Agent: Main Agent
+Task: Save all currently loaded pages as default data
+
+Work Log:
+- Created `/src/lib/default-pages.ts` with all 31 current pages as default data
+- Updated `/prisma/seed.ts` to import from shared default-pages.ts
+- Added `db:seed` and `db:seed:force` commands to package.json
+- Added `seedCommand` to prisma/schema.prisma
+- Updated API route `/api/pages` GET to auto-seed when database is empty
+- Auto-seed uses `hasCheckedSeed` flag to avoid repeated count queries
+- Seed script supports `--force` flag to delete and re-seed
+
+Stage Summary:
+- 31 default pages stored in `/src/lib/default-pages.ts`
+- Auto-seed: If database is empty, pages are automatically created on first API GET
+- Manual seed: `bun run db:seed` (skip if data exists) or `bun run db:seed:force` (overwrite)
+- Categories: Desarrollo, Google, Educación, Diseño, Canva, AI, Herramientas, Videos Tutoriales, Salud
+- Duplicates removed (some pages had duplicates with empty categories vs. proper categories)
