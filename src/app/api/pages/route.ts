@@ -4,22 +4,28 @@ import { DEFAULT_PAGES } from '@/lib/default-pages'
 
 const DELETE_KEY = '2700'
 
-// Auto-seed flag to avoid repeated checks
-let hasCheckedSeed = false
+// Seed only once per process lifetime, with concurrency guard
+let seedPromise: Promise<void> | null = null
 
 async function ensureDefaultPages() {
-  if (hasCheckedSeed) return
+  if (seedPromise) return seedPromise
 
-  const count = await db.page.count()
-  if (count === 0) {
-    console.log('🌱 Database is empty. Seeding default pages...')
-    for (const page of DEFAULT_PAGES) {
-      await db.page.create({ data: page })
+  seedPromise = (async () => {
+    try {
+      const count = await db.page.count()
+      if (count === 0) {
+        console.log('🌱 Seeding default pages...')
+        await db.page.createMany({ data: DEFAULT_PAGES })
+        console.log(`✅ Seeded ${DEFAULT_PAGES.length} pages.`)
+      }
+    } catch (error) {
+      // Reset so it can retry next time
+      seedPromise = null
+      console.error('Seed failed:', error)
     }
-    console.log(`✅ Seeded ${DEFAULT_PAGES.length} default pages.`)
-  }
+  })()
 
-  hasCheckedSeed = true
+  return seedPromise
 }
 
 // GET /api/pages - Obtener todas las páginas (auto-seed if empty)
@@ -74,7 +80,7 @@ export async function POST(request: Request) {
   }
 }
 
-// PUT /api/pages - Actualizar múltiples páginas (reordenar, backup restore)
+// PUT /api/pages - Actualizar múltiples páginas (backup restore)
 export async function PUT(request: Request) {
   try {
     const body = await request.json()
@@ -90,24 +96,22 @@ export async function PUT(request: Request) {
       })
       let orderCounter = (maxOrderPage?.order ?? -1) + 1
 
-      const newPages: Awaited<ReturnType<typeof db.page.create>>[] = []
-      for (const bp of body.pages) {
-        if (!urlSet.has(bp.url)) {
-          const page = await db.page.create({
-            data: {
-              name: bp.name,
-              description: bp.description,
-              url: bp.url,
-              category: bp.category || '',
-              favorite: bp.favorite || false,
-              order: orderCounter++,
-            },
-          })
-          newPages.push(page)
-        }
+      const pagesToCreate = body.pages
+        .filter((bp: { url: string }) => !urlSet.has(bp.url))
+        .map((bp: { name: string; description: string; url: string; category?: string; favorite?: boolean }) => ({
+          name: bp.name,
+          description: bp.description,
+          url: bp.url,
+          category: bp.category || '',
+          favorite: bp.favorite || false,
+          order: orderCounter++,
+        }))
+
+      if (pagesToCreate.length > 0) {
+        await db.page.createMany({ data: pagesToCreate })
       }
 
-      return NextResponse.json({ restored: newPages.length, pages: newPages })
+      return NextResponse.json({ restored: pagesToCreate.length })
     }
 
     return NextResponse.json({ error: 'Acción no reconocida' }, { status: 400 })
